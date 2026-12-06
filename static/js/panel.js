@@ -151,7 +151,7 @@ function closePanel() {
 function togglePanelSize() { panel.classList.toggle('tall'); }
 
 function describeTo(h) {
-  if (h.to_splitter) return `Splitter ${esc(h.splitter_label || '')} er Input`;
+  if (h.to_splitter) return `Splitter ${esc(h.splitter_label || '')} input`;
   if (h.port_id) return `Splitter ${esc(h.splitter_label)} • ${portName(h.port_no, h.port_color)}`;
   if (h.customer_id) return 'Customer ' + esc(h.customer_name || '') + (h.onu_id ? ' • ONU ' + esc(h.onu_id) : '');
   if (h.to) return `Cable ${esc(h.to.fiber_code)} • Core ${h.to.core_no} (${h.to.color})`;
@@ -198,32 +198,25 @@ function hopForm() {
   const {near, data} = current;
   if (!near.length) return `<p class="sub">Add another TJ to the map first.</p>`;
 
-  const codes = [];
-  data.links.forEach(l => {
-    if (!codes.some(c => c.code === l.fiber_code)) codes.push({code: l.fiber_code, cores: l.core_count, tag: ''});
-  });
-  let last = null;
-  try { last = localStorage.getItem('lastCode'); } catch (e) {}
-  if (last && !codes.some(c => c.code === last)) codes.push({code: last, cores: 0, tag: 'Latest'});
-  const chips = codes.map(c =>
-    `<button type="button" class="mini" onclick="useCode('${esc(c.code)}',${c.cores})">${esc(c.code)}
-     <span class="sub">${c.cores ? '(' + c.cores + ' Core)' : '(' + c.tag.trim() + ')'}</span></button>`).join('');
+  let lastCode = '';
+  let lastCore = 12;
+  try {
+    lastCode = localStorage.getItem('lastCode') || '';
+    const storedCore = Number(localStorage.getItem('lastCore'));
+    if (CORE_COUNTS.includes(storedCore)) lastCore = storedCore;
+  } catch (e) {}
 
   return `<label>Destination point
             <input id="hop-q" type="search" placeholder="Search by name (if unknown)" oninput="hopSearch()" autocomplete="off">
-            <select id="hop-to">${nearOptions(near)}</select></label>
-          ${chips ? `<div class="cap">Tap to continue the same cable</div><div class="chipsrow">${chips}</div>` : ''}
+            <select id="hop-to" onchange="highlightDestination(this.value)">${nearOptions(near)}</select></label>
           <div class="two">
-            <label>Fiber Code <input id="hop-code" inputmode="numeric" pattern="[0-9]*" placeholder="123456"></label>
-            <label>Core <select id="hop-cores">${CORE_COUNTS.map(n =>
-              `<option ${n === 12 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+            <label>Fiber Code <input id="hop-code" inputmode="numeric" pattern="[0-9]*" placeholder="123456" value="${esc(lastCode)}"></label>
+            <label>Core
+              <input id="hop-cores" type="number" inputmode="numeric" min="1" value="${lastCore}" list="core-options">
+              <datalist id="core-options">${CORE_COUNTS.map(n => `<option value="${n}"></option>`).join('')}</datalist>
+            </label>
           </div>
           <button class="primary" onclick="addHop()">Add cable</button>`;
-}
-
-function useCode(code, cores) {
-  document.getElementById('hop-code').value = code;
-  if (cores) document.getElementById('hop-cores').value = String(cores);
 }
 
 let hopTimer;
@@ -336,7 +329,7 @@ function freeCoreSub(l, c, title) {
   if (data.splitters.length) {
     const noInput = data.splitters.filter(sp => !sp.input);
     h += opt('Create splitter input', noInput.length
-      ? noInput.map(sp => `<button class="full" onclick="doSplice(${sp.id})">${esc(sp.label)} (${sp.ratio}) er Input</button>`).join('')
+      ? noInput.map(sp => `<button class="full" onclick="doSplice(${sp.id})">${esc(sp.label)} (${sp.ratio}) Input</button>`).join('')
       : `<p class="sub">All splitter inputs are assigned.</p>`);
 
     h += opt('Connect to splitter output',
@@ -467,13 +460,19 @@ async function deleteSplitter(id) {
 async function addHop() {
   const to = +document.getElementById('hop-to').value;
   const code = document.getElementById('hop-code').value.trim();
+  const coreCount = +document.getElementById('hop-cores').value;
   if (!to) return toast('Select the next point', true);
+  if (!code) return toast('Enter a fiber code', true);
+  if (!CORE_COUNTS.includes(coreCount)) return toast('Enter a valid core count', true);
   try {
     await api('/api/links', 'POST', {
       from_node: current.nodeId, to_node: to, fiber_code: code,
-      core_count: +document.getElementById('hop-cores').value
+      core_count: coreCount
     });
-    try { localStorage.setItem('lastCode', code); } catch (e) {}
+    try {
+      localStorage.setItem('lastCode', code);
+      localStorage.setItem('lastCore', String(coreCount));
+    } catch (e) {}
     await loadLinks();
     await refreshPanel('Cable added');
   } catch (e) { toast(e.message, true); }

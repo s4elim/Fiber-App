@@ -15,6 +15,7 @@ const subEl = document.getElementById('sub');
 const zoomHint = document.getElementById('zoomhint');
 let sheetTmp = null;   // Temporary pin associated with the mobile sheet
 let curPopup = null;   // dekstper ppap
+let highlightCircle = null;
 
 const isDesktop = () => window.matchMedia('(min-width: 760px) and (pointer: fine)').matches;
 const bboxStr = k => {
@@ -88,7 +89,7 @@ function openNodeSheet(n) {
   let info = '';
   if (n.type === 'tj') {
     const ports = n.tj_type === 'bamboo' ? 'Bamboo TJ' : `${n.tj_type} Port`;
-    const spl = n.splitters && n.splitters.length ? `Splitter ${n.splitters.join(', ')}` : 'Splitter None';
+    const spl = n.splitters && n.splitters.length ? `Splitter ${n.splitters.join(', ')}` : 'No splitter';
     info = `<p class="sub">${ports} • ${spl}</p>`;
   }
   const open = n.type === 'customer'
@@ -165,6 +166,29 @@ async function ensureNode(id) {
   catch (e) { return null; }
 }
 
+async function highlightDestination(id) {
+  id = Number(id);
+  if (!id) return;
+  const marker = await ensureNode(id);
+  if (!marker) return;
+  map.setView(marker.getLatLng(), Math.max(map.getZoom(), 17));
+  if (highlightCircle) map.removeLayer(highlightCircle);
+  highlightCircle = L.circleMarker(marker.getLatLng(), {
+    radius: 18,
+    color: '#f2b400',
+    weight: 4,
+    fillColor: '#f2b400',
+    fillOpacity: 0.08
+  }).addTo(map);
+  clearTimeout(highlightDestination._timer);
+  highlightDestination._timer = setTimeout(() => {
+    if (highlightCircle) {
+      map.removeLayer(highlightCircle);
+      highlightCircle = null;
+    }
+  }, 3000);
+}
+
 async function refreshView() {
   if (map.getZoom() < MIN_ZOOM) {
     zoomHint.hidden = false;
@@ -216,7 +240,7 @@ function openAddSheet(latlng) {
   const tjOpts = cfg.tjTypes.map(t =>
     `<option value="${t}" ${t === '4' ? 'selected' : ''}>${t === 'bamboo' ? 'Bamboo TJ' : t + ' Ports'}</option>`).join('');
   const splOpts = cfg.splitters.map(s =>
-    `<option value="${s}">${s === 'none' ? 'None' : s}</option>`).join('');
+    `<option value="${s}">${s === 'none' ? 'No splitter' : s}</option>`).join('');
 
   const root = openSheet('<b>New point</b>', `
     <div class="pform">

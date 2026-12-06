@@ -153,7 +153,7 @@ body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 .core small { font-size: .72rem; color: var(--muted); }
 .core.sel { background: #fff8e1; border-color: #f2b400; }
 
-/* Used / smsja talika */
+/* Used / issue list */
 .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 .row .txt { flex: 1; min-width: 0; font-size: .95rem; }
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .3); }

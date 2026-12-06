@@ -59,7 +59,7 @@ function renderCustomerPanel() {
     h += `<div class="fiber"><b>New Connection</b>
         <label>ONU ID <input id="c-onu" placeholder="For example ONU-1023" autocomplete="off"></label>
         <label>From which TJ (nearest first)
-          <select id="c-tj" onchange="loadFreeCores()">${near.map(t =>
+          <select id="c-tj" onchange="highlightDestination(this.value); loadFreeCores()">${near.map(t =>
             `<option value="${t.id}">${esc(t.name)} • ${fmtDist(t.d)}</option>`).join('')}</select></label>
         <div class="cap">Select a core or splitter port to connect (✕ = Used)</div>
         <div id="c-how"></div>
@@ -110,7 +110,7 @@ async function connectCustomer() {
   }
   try {
     await api(`/api/customers/${cust.id}/connect`, 'POST', body);
-    await refreshCustomer('Connection Saved');
+    await refreshCustomer('Connection saved');
   } catch (e) { toast(e.message, true); }
 }
 
@@ -152,7 +152,7 @@ async function traceCustomer(id) {
     const msgs = {
       olt: `Reached OLT (${t.end_name}) ✓`,
       open: `${t.end_name} reached; no subsequent core splice`,
-      splitter: `${t.end_name}-er Splittere ese themechhe`,
+      splitter: `Stopped at the splitter at ${t.end_name}`,
       no_input: `No core is connected to the splitter input at ${t.end_name}`
     };
     toast(msgs[t.end], t.end !== 'olt');

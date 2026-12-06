@@ -79,7 +79,7 @@ def report():
     for u in users:
         mine = [l for l in logs if l.user_id == u.id]
         acts = Counter(l.action for l in mine)
-        rows.append(dict(user=u, team=team_names.get(u.team_id, "Team None"),
+        rows.append(dict(user=u, team=team_names.get(u.team_id, "No team"),
                          cells=[sum(acts[a] for a in s) for _, s in COLUMNS],
                          total=len(mine)))
 
