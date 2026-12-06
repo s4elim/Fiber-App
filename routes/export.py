@@ -1,5 +1,5 @@
 from xml.sax.saxutils import escape
-from notify import notify_admins
+from notify import notify_export_event
 from flask import Blueprint, Response, abort
 from flask_login import current_user, login_required
 
@@ -231,8 +231,10 @@ def export_kml():
 
     db.session.add(ActivityLog(user_id=current_user.id, action="export_kml",
                                note=f"{len(nodes)} points"))
-    notify_admins(f"{current_user.name} downloaded a KML file ({len(nodes)} points)",
-                  exclude_id=current_user.id)
+    notify_export_event(
+        current_user,
+        f"{current_user.name} downloaded a KML file ({len(nodes)} points)",
+    )
     db.session.commit()
     return Response(kml.encode("utf-8"),
                     mimetype="application/vnd.google-earth.kml+xml",
