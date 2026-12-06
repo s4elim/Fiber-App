@@ -26,6 +26,8 @@ LABELS = {
     "move_node": "Moved location", "delete_node": "Deleted point", "delete_link": "Deleted cable",
     "core_cut": "Marked core cut", "core_damaged": "Marked core damaged", "core_free": "Resolved core",
     "export_kml": "Downloaded KML",
+    "login": "Logged in",
+    "logout": "Logged out",
 }
 
 

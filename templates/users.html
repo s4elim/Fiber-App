@@ -51,5 +51,18 @@
     </label>
     <button class="primary" type="submit">Add User</button>
   </form>
+
+  <h2 id="password-reset">Reset User Password</h2>
+  {% for u in users %}
+  <form method="post" action="{{ url_for('admin.reset_user_password', user_id=u.id) }}" class="grid">
+    <label>User
+      <input value="{{ u.name }} (@{{ u.username }})" readonly>
+    </label>
+    <label>New Password
+      <input name="password" type="password" minlength="6" required>
+    </label>
+    <button class="primary" type="submit">Change Password</button>
+  </form>
+  {% endfor %}
 </main>
 {% endblock %}

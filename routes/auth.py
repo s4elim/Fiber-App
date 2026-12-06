@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from models import User, db
+from models import ActivityLog, User, db
 
 bp = Blueprint("auth", __name__)
 
@@ -16,6 +16,8 @@ def login():
         user = User.query.filter_by(username=username).first()
         if user and user.is_active and user.check_password(password):
             login_user(user, remember=True)
+            db.session.add(ActivityLog(user_id=user.id, action="login"))
+            db.session.commit()
             nxt = request.args.get("next", "")
             if not nxt.startswith("/") or nxt.startswith("//"):
                 nxt = url_for("nodes.map_page")
@@ -27,6 +29,8 @@ def login():
 @bp.route("/logout")
 @login_required
 def logout():
+    db.session.add(ActivityLog(user_id=current_user.id, action="logout"))
+    db.session.commit()
     logout_user()
     return redirect(url_for("auth.login"))
 

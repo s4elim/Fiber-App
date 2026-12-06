@@ -23,6 +23,26 @@
     <div class="tb-right">
       {% if current_user.is_admin %}
       <a class="icon-btn" href="{{ url_for('notifications.page') }}" aria-label="Notifications">🔔<span class="badge" id="nbadge" {% if not unread %}hidden{% endif %}>{{ unread }}</span></a>
+
+      <div class="usermenu">
+        <button class="header-menu-btn" type="button" data-menu="report-menu" aria-haspopup="true" aria-expanded="false">Reports</button>
+        <div class="dropdown header-dropdown" id="report-menu" hidden>
+          <a href="{{ url_for('reports.report') }}">User Reports</a>
+          <a href="{{ url_for('admin.activity') }}">Activity Log</a>
+          <a href="{{ url_for('export.export_kml') }}">Download KML</a>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if current_user.role == 'root' %}
+      <div class="usermenu">
+        <button class="header-menu-btn" type="button" data-menu="user-menu" aria-haspopup="true" aria-expanded="false">Users</button>
+        <div class="dropdown header-dropdown" id="user-menu" hidden>
+          <a href="{{ url_for('admin.users') }}">Create / Manage Users</a>
+          <a href="{{ url_for('admin.users') }}#password-reset">Reset User Password</a>
+          <a href="{{ url_for('admin.settings') }}">Company Settings</a>
+        </div>
+      </div>
       {% endif %}
 
       <div class="usermenu">
@@ -36,22 +56,6 @@
             <div class="sub">@{{ current_user.username }} • {{ {'technician': 'Technician', 'admin': 'Admin', 'root': 'Root'}.get(current_user.role, current_user.role) }}</div>
           </div>
           <div class="dd-sep"></div>
-          <a href="{{ url_for('nodes.map_page') }}">Map</a>
-
-          {% if current_user.is_admin %}
-          <div class="dd-cap">Admin</div>
-          <a href="{{ url_for('reports.report') }}">Report</a>
-          <a href="{{ url_for('admin.activity') }}">Activity Log</a>
-          <a href="{{ url_for('export.export_kml') }}">Download KML</a>
-          {% endif %}
-
-          {% if current_user.role == 'root' %}
-          <div class="dd-cap">Root</div>
-          <a href="{{ url_for('admin.users') }}">Users and Teams</a>
-          <a href="{{ url_for('admin.settings') }}">Company Settings</a>
-          {% endif %}
-
-          <div class="dd-sep"></div>
           <a href="{{ url_for('auth.change_password') }}">Change Password</a>
           <a class="out" href="{{ url_for('auth.logout') }}">Log Out</a>
         </div>
@@ -63,14 +67,35 @@
     (function () {
       var btn = document.getElementById('user-btn');
       var dd = document.getElementById('user-dd');
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var willOpen = dd.hidden;
-        dd.hidden = !willOpen;
-        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      function closeHeaderMenus() {
+        document.querySelectorAll('.dropdown').forEach(function (menu) {
+          menu.hidden = true;
+        });
+        document.querySelectorAll('[data-menu]').forEach(function (button) {
+          button.setAttribute('aria-expanded', 'false');
+        });
+      }
+      function toggleMenu(button, menu) {
+        var willOpen = menu.hidden;
+        closeHeaderMenus();
+        menu.hidden = !willOpen;
+        button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      }
+      if (btn && dd) {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleMenu(btn, dd);
+        });
+      }
+      document.querySelectorAll('[data-menu]').forEach(function (button) {
+        var menu = document.getElementById(button.dataset.menu);
+        button.addEventListener('click', function (e) {
+          e.stopPropagation();
+          toggleMenu(button, menu);
+        });
       });
       document.addEventListener('click', function (e) {
-        if (!dd.contains(e.target)) { dd.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+        if (dd && !dd.contains(e.target)) closeHeaderMenus();
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') dd.hidden = true;

@@ -78,6 +78,22 @@ def toggle_user(user_id):
     return redirect(url_for("admin.users"))
 
 
+@bp.post("/users/<int:user_id>/password")
+@root_required
+def reset_user_password(user_id):
+    u = db.session.get(User, user_id)
+    if not u:
+        abort(404)
+    password = request.form.get("password", "")
+    if len(password) < 6:
+        flash("The new password must contain at least 6 characters.", "error")
+    else:
+        u.set_password(password)
+        db.session.commit()
+        flash(f"Password changed for {u.name}.", "ok")
+    return redirect(url_for("admin.users") + "#password-reset")
+
+
 @bp.route("/log")
 @login_required
 def activity():
