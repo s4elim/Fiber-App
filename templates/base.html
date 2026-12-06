@@ -39,7 +39,6 @@
         <button class="header-menu-btn" type="button" data-menu="user-menu" aria-haspopup="true" aria-expanded="false">Users</button>
         <div class="dropdown header-dropdown" id="user-menu" hidden>
           <a href="{{ url_for('admin.users') }}">Create / Manage Users</a>
-          <a href="{{ url_for('admin.users') }}#password-reset">Reset User Password</a>
           <a href="{{ url_for('admin.settings') }}">Company Settings</a>
         </div>
       </div>

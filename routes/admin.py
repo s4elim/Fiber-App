@@ -91,7 +91,7 @@ def reset_user_password(user_id):
         u.set_password(password)
         db.session.commit()
         flash(f"Password changed for {u.name}.", "ok")
-    return redirect(url_for("admin.users") + "#password-reset")
+    return redirect(url_for("admin.users"))
 
 
 @bp.route("/log")

@@ -71,6 +71,46 @@ button.mini { min-height: 36px; padding: 0 12px; font-size: .88rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 14px; align-items: end; }
 form.inline { display: inline; }
 form.inline select { width: auto; min-height: 36px; padding: 4px 8px; }
+.user-name-button {
+  min-height: 36px;
+  padding: 4px 8px;
+  color: var(--brand);
+  background: transparent;
+  border: 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.password-modal {
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.password-modal[hidden] { display: none; }
+.password-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 27, 45, .55);
+}
+.password-modal-card {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 18px;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(15, 27, 45, .35);
+}
+.password-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.password-modal-head h2 { margin: 0; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px; white-space: nowrap; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; font-size: .88rem; }
