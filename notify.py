@@ -2,7 +2,7 @@ from models import Notification, User, db
 
 
 def notify_admins(message, link=None, exclude_id=None):
-    """sb Active admin o root-ke Notifications pathaj (commit dakar phangshn krbe)"""
+    """Send notifications to active admin and root users before the caller commits."""
     users = User.query.filter(User.role.in_(["admin", "root"]),
                               User.is_active_user.is_(True)).all()
     for u in users:

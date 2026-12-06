@@ -2,7 +2,7 @@
 {% block title %}Report{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>Teamer Activityer Report</h1>
+  <h1>Team Activity Report</h1>
   <form method="get" class="grid">
     <label>Time
       <select name="range">
@@ -15,15 +15,15 @@
     <label>End <input type="date" name="to" value="{{ end }}"></label>
     <label>Team
       <select name="team">
-        <option value="">sb Team</option>
+        <option value="">All Teams</option>
         {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if team_id == t.id }}>{{ t.name }}</option>{% endfor %}
       </select>
     </label>
-    <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Inactive Usersh</label>
+    <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Include inactive users</label>
     <button class="primary" type="submit">View</button>
   </form>
 
-  <h2>{{ start }} theke {{ end }}</h2>
+  <h2>{{ start }} to {{ end }}</h2>
 
   <h3>By Team</h3>
   <table>
@@ -32,12 +32,12 @@
     {% for name, vals in by_team.items() %}
       <tr><td>{{ name }}</td>{% for v in vals %}<td>{{ v }}</td>{% endfor %}</tr>
     {% else %}
-      <tr><td colspan="{{ col_names|length + 2 }}" class="muted">ei Timee kono User/Activity None.</td></tr>
+      <tr><td colspan="{{ col_names|length + 2 }}" class="muted">No users or activity for this period.</td></tr>
     {% endfor %}
     </tbody>
   </table>
 
-  <h3>User onujaji</h3>
+  <h3>By User</h3>
   <table>
     <thead><tr><th>Name</th><th>Team</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>Total Work</th></tr></thead>
     <tbody>
@@ -52,14 +52,14 @@
     </tbody>
   </table>
 
-  <h3>Activity List {% if detail_uid %}(ekjn User) <a href="?{{ base_qs }}">Everyone</a>{% endif %}</h3>
+  <h3>Activity List {% if detail_uid %}(One User) <a href="?{{ base_qs }}">Everyone</a>{% endif %}</h3>
   <table>
-    <thead><tr><th>Time</th><th>ke</th><th>Activity</th><th>Details</th></tr></thead>
+    <thead><tr><th>Time</th><th>User</th><th>Activity</th><th>Details</th></tr></thead>
     <tbody>
     {% for d in detail %}
       <tr><td>{{ d.time }}</td><td>{{ d.user }}</td><td>{{ d.action }}</td><td>{{ d.note }}</td></tr>
     {% else %}
-      <tr><td colspan="4" class="muted">kono Activity None.</td></tr>
+      <tr><td colspan="4" class="muted">No activity.</td></tr>
     {% endfor %}
     </tbody>
   </table>

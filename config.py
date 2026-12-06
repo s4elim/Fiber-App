@@ -15,7 +15,7 @@ class Config:
     UPLOAD_DIR = os.path.join(COMPANY_DIR, "uploads")
     MAX_CONTENT_LENGTH = 3 * 1024 * 1024
     COMPANY_NAME = os.environ.get("COMPANY_NAME", "Fiber Field Manager")
-    # Maper Startr kendr: kompanir elaka onujaji
+    # Map starting center: company area
     MAP_CENTER = (float(os.environ.get("MAP_LAT", "24.0")),
                   float(os.environ.get("MAP_LNG", "89.23")))
     MAP_ZOOM = int(os.environ.get("MAP_ZOOM", "14"))

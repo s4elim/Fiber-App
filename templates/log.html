@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Activityer lg{% endblock %}
+{% block title %}Activity Log{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>samprtik Activity</h1>
+  <h1>Recent Activity</h1>
   {% if not rows %}<p class="muted">No activity yet. Add a TJ on the map to see it here.</p>{% endif %}
   <table>
-    <thead><tr><th>Time (UTC)</th><th>ke</th><th>Activity</th><th>Details</th></tr></thead>
+    <thead><tr><th>Time (UTC)</th><th>User</th><th>Activity</th><th>Details</th></tr></thead>
     <tbody>
     {% for log, uname in rows %}
       <tr><td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ uname or '-' }}</td>

@@ -8,7 +8,7 @@
       <input name="company_name" value="{{ company_name }}" maxlength="60" required></label>
     <label>App Color (Choose a dark color)
       <input type="color" name="brand_color" value="{{ brand.color }}"></label>
-    <label>logo (PNG, JPG ba WEBP, Maximum 2 MB)
+    <label>Logo (PNG, JPG, or WEBP, maximum 2 MB)
       {% if logo_url %}<img class="logo-prev" src="{{ logo_url }}" alt="Current Logo">{% endif %}
       <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
     <button class="primary" type="submit">Save</button>

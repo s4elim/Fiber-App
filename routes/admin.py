@@ -168,7 +168,7 @@ def settings():
 
         error = None
         if not name:
-            error = "Company name din."
+            error = "Enter a company name."
         elif not valid_color(color):
             error = "Invalid color."
         elif luminance(color) > 0.5:

@@ -66,7 +66,7 @@ def connect(cid):
     mode = d.get("mode")
 
     if not onu:
-        return err("ONU ID din")
+        return err("Enter ONU ID")
     if find_conn(cid):
         return err("This customer is already connected; disconnect it first")
     if onu_taken(onu):

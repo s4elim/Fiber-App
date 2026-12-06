@@ -47,7 +47,7 @@ function renderCustomerPanel() {
         ${where}
         <p><b>Patch Cord:</b> ${esc(k.patch_cord || '-')}</p>
       </div>
-      <button class="primary" onclick="traceCustomer(${c.id})">OLT prjnt Trace Path</button>
+      <button class="primary" onclick="traceCustomer(${c.id})">Trace Path to OLT</button>
       ${opt('Edit information or disconnect', `
         <label>ONU ID <input id="c-onu" value="${esc(k.onu_id)}"></label>
         <label>Patch Cord <input id="c-patch" value="${esc(k.patch_cord || '')}"></label>
@@ -57,14 +57,14 @@ function renderCustomerPanel() {
     h += `<p class="sub">No nearby TJ was found. Add a TJ to the map first.</p>`;
   } else {
     h += `<div class="fiber"><b>New Connection</b>
-        <label>ONU ID <input id="c-onu" placeholder="jemn ONU-1023" autocomplete="off"></label>
+        <label>ONU ID <input id="c-onu" placeholder="For example ONU-1023" autocomplete="off"></label>
         <label>From which TJ (nearest first)
           <select id="c-tj" onchange="loadFreeCores()">${near.map(t =>
             `<option value="${t.id}">${esc(t.name)} • ${fmtDist(t.d)}</option>`).join('')}</select></label>
         <div class="cap">Select a core or splitter port to connect (✕ = Used)</div>
         <div id="c-how"></div>
-        <label>Patch Cord (Optional) <input id="c-patch" placeholder="jemn 3 mi" autocomplete="off"></label>
-        <button class="primary" onclick="connectCustomer()">Connection din</button></div>`;
+        <label>Patch Cord (Optional) <input id="c-patch" placeholder="For example 3 m" autocomplete="off"></label>
+        <button class="primary" onclick="connectCustomer()">Add Connection</button></div>`;
   }
   panel.innerHTML = h;
   if (!k && document.getElementById('c-tj')) loadFreeCores();
@@ -82,7 +82,7 @@ async function loadFreeCores() {
     if (data.splitters.length) h += portsPicker('how', data.splitters, 'port:');
     box.innerHTML = h
       ? h + chosenHtml('how')
-      : '<p class="sub">ei TJ-te kono Cable ba Splitter None.</p>';
+      : '<p class="sub">This TJ has no cable or splitter.</p>';
   } catch (e) { toast(e.message, true); }
 }
 
@@ -94,8 +94,8 @@ async function refreshCustomer(msg) {
 
 async function connectCustomer() {
   const onu = document.getElementById('c-onu').value.trim();
-  if (!onu) return toast('ONU ID din', true);
-  if (!picked.how) return toast('Core ba Splitter Port bachhun', true);
+  if (!onu) return toast('Enter ONU ID', true);
+  if (!picked.how) return toast('Select a core or splitter port', true);
   const p = picked.how.split(':');
   const body = {onu_id: onu, patch_cord: document.getElementById('c-patch').value.trim()};
   if (p[0] === 'port') {
@@ -150,10 +150,10 @@ async function traceCustomer(id) {
     });
     map.fitBounds(L.latLngBounds(pts).pad(0.25), {maxZoom: 18});
     const msgs = {
-      olt: `OLT (${t.end_name}) prjnt pouchhechhe ✓`,
+      olt: `Reached OLT (${t.end_name}) ✓`,
       open: `${t.end_name} reached; no subsequent core splice`,
       splitter: `${t.end_name}-er Splittere ese themechhe`,
-      no_input: `${t.end_name}-er Splitterer Inpute kono Core jukt None`
+      no_input: `No core is connected to the splitter input at ${t.end_name}`
     };
     toast(msgs[t.end], t.end !== 'olt');
   } catch (e) { toast(e.message, true); }

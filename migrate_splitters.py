@@ -15,7 +15,7 @@ def first_splitter(node_id):
     return r[0] if r else None
 
 
-# 1) TJ-r ager Splitter -> Splitter tebil
+# 1) Move previous TJ splitter values into the Splitter table
 for nid, ratio in con.execute(
         "SELECT id, splitter FROM node WHERE type='tj' AND splitter IS NOT NULL "
         "AND splitter != 'none'").fetchall():

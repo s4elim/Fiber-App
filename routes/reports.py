@@ -95,7 +95,7 @@ def report():
     detail = [dict(time=(l.created_at + shift).strftime("%m-%d %H:%M"),
                    user=unames.get(l.user_id, "-"),
                    action=LABELS.get(l.action, l.action), note=l.note or "")
-              for l in logs if not detail_uid or l.user_id == detail_uid][:100]
+              for l in logs if not detail_uid or l.user_id == detail_uid][:200]
 
     base_qs = urlencode({k: v for k, v in request.args.items() if k != "user"})
     return render_template(

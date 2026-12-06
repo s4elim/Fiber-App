@@ -2,7 +2,7 @@
 {% block title %}User{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>User, Role o Team</h1>
+  <h1>Users, Roles, and Teams</h1>
   <table>
     <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Team</th><th>Status</th></tr></thead>
     <tbody>
@@ -37,7 +37,7 @@
 
   <h2>New Team</h2>
   <form method="post" action="{{ url_for('admin.add_team') }}" class="grid">
-    <label>Teamer Name <input name="name" required></label>
+    <label>Team Name <input name="name" required></label>
     <button class="primary" type="submit">Add Team</button>
   </form>
 

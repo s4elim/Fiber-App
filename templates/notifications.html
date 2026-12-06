@@ -4,7 +4,7 @@
 <main class="card">
   <h1>Notifications</h1>
   {% if not rows %}
-    <p class="muted">ekhno kono Notifications None. Notifications will appear here when someone downloads a KML file.</p>
+    <p class="muted">There are no notifications yet. Notifications will appear here when someone downloads a KML file.</p>
   {% endif %}
   {% for r in rows %}
     <div class="nrow{{ ' new' if r.new }}">

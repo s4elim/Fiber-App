@@ -1,4 +1,4 @@
-/* Cable lain + TJ pjanel */
+/* Cable lines and TJ panel */
 const COLOR_HEX = {
   Blue: '#1e63ff', Orange: '#ff8c1a', Green: '#1fa84f', Brown: '#8b5a2b',
   Slate: '#708090', White: '#f5f5f5', Red: '#e53935', Black: '#222222',
@@ -9,7 +9,7 @@ const CORE_COUNTS = [1, 2, 4, 6, 12, 24];
 const SPLITTER_TYPES = ['1:2', '1:4', '1:8', '1:16', '1:32', '1:64'];
 const fg = color => DARK_COLORS.includes(color) ? '#fff' : '#000';
 const portName = (no, color) => color + (no > 12 ? ' • Set ' + Math.ceil(no / 12) : '');
-const fmtDist = d => d >= 1000 ? (d / 1000).toFixed(1) + ' kimi' : d + ' mi';
+const fmtDist = d => d >= 1000 ? (d / 1000).toFixed(1) + ' km' : d + ' m';
 
 const linkLayer = L.layerGroup().addTo(map);
 const panel = document.getElementById('panel');
@@ -47,7 +47,7 @@ async function deleteLink(id) {
   } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- sab shit (dekstpe kliker pashe, mobaile pjaneler opre) ---------- */
+/* ---------- Sub-sheet: beside a desktop click or above the mobile panel ---------- */
 function showSub(html, anchor) {
   subEl.innerHTML = html;
   subEl.hidden = false;
@@ -125,7 +125,7 @@ function portsPicker(gid, splitters, prefix) {
   }).join('');
 }
 
-/* ---------- pjanel khola/bndh ---------- */
+/* ---------- Open and close the panel ---------- */
 async function openTjPanel(nodeId) {
   try {
     const [data, near] = await Promise.all([
@@ -158,7 +158,7 @@ function describeTo(h) {
   return '-';
 }
 
-/* ---------- pjanel aka ---------- */
+/* ---------- Render the panel ---------- */
 function renderPanel(reset) {
   const keep = panel.scrollTop;
   const {data} = current;
@@ -172,13 +172,13 @@ function renderPanel(reset) {
       </div></div></div>`;
 
   h += `<h4 class="sec">Cable</h4>`;
-  if (!data.links.length) h += `<p class="sub">ekhno kono Cable None.</p>`;
+  if (!data.links.length) h += `<p class="sub">No cables have been added yet.</p>`;
   data.links.forEach(l => { h += cableHtml(l); });
   h += opt('Add a new cable', hopForm());
 
   if (node.type === 'tj') {
     h += `<h4 class="sec">Splitter</h4>`;
-    if (!data.splitters.length) h += `<p class="sub">ei TJ-te kono Splitter None.</p>`;
+    if (!data.splitters.length) h += `<p class="sub">No splitters have been added to this TJ.</p>`;
     data.splitters.forEach(sp => { h += splitterHtml(sp); });
     h += opt('Add a new splitter',
       `<div class="inline-form"><label>Type
@@ -190,7 +190,7 @@ function renderPanel(reset) {
   panel.scrollTop = reset ? 0 : keep;
 }
 
-/* ---------- New Cable phrm (km lekhar jnj kod batn sh) ---------- */
+/* ---------- New cable form ---------- */
 const nearOptions = rows => rows.map(n =>
   `<option value="${n.id}">${esc(n.name)} • ${fmtDist(n.d)}${n.type === 'olt' ? ' • OLT' : ''}</option>`).join('');
 
@@ -204,13 +204,13 @@ function hopForm() {
   });
   let last = null;
   try { last = localStorage.getItem('lastCode'); } catch (e) {}
-  if (last && !codes.some(c => c.code === last)) codes.push({code: last, cores: 0, tag: ' srbEnd'});
+  if (last && !codes.some(c => c.code === last)) codes.push({code: last, cores: 0, tag: 'Latest'});
   const chips = codes.map(c =>
     `<button type="button" class="mini" onclick="useCode('${esc(c.code)}',${c.cores})">${esc(c.code)}
      <span class="sub">${c.cores ? '(' + c.cores + ' Core)' : '(' + c.tag.trim() + ')'}</span></button>`).join('');
 
   return `<label>Destination point
-            <input id="hop-q" type="search" placeholder="Name likhe khujun (if not found)" oninput="hopSearch()" autocomplete="off">
+            <input id="hop-q" type="search" placeholder="Search by name (if unknown)" oninput="hopSearch()" autocomplete="off">
             <select id="hop-to">${nearOptions(near)}</select></label>
           ${chips ? `<div class="cap">Tap to continue the same cable</div><div class="chipsrow">${chips}</div>` : ''}
           <div class="two">
@@ -239,7 +239,7 @@ function hopSearch() {
   }, 300);
 }
 
-/* ---------- Cable: Name dekhaj, tjap krle chhot sarkel khole ---------- */
+/* ---------- Cable: tap a header to expand its cores ---------- */
 const dots = arr => `<div class="cdots">${arr.join('')}</div>`;
 
 function coreDot(l, c) {
@@ -258,8 +258,8 @@ function cableHtml(l) {
       <b>Cable ${esc(l.fiber_code)}</b>
       <span class="sub">→ ${esc(l.other_name)} • ${free.length} Free / ${l.core_count}</span></span></button>
     <div class="cab-b"><div class="cap">Free</div>`;
-  h += free.length ? dots(free.map(c => coreDot(l, c))) : `<div class="sub">kono Free Core None</div>`;
-  if (rest.length) h += `<div class="cap">Used / smsja</div>` + dots(rest.map(c => coreDot(l, c)));
+  h += free.length ? dots(free.map(c => coreDot(l, c))) : `<div class="sub">No free core</div>`;
+  if (rest.length) h += `<div class="cap">Used / Issue</div>` + dots(rest.map(c => coreDot(l, c)));
   return h + `</div></div>`;
 }
 
@@ -275,7 +275,7 @@ function splitterHtml(sp) {
   let h = `<div class="cab spl${current.open.has(key) ? ' open' : ''}" id="cab-${key}">
     <button class="cab-h" onclick="toggleCab('${key}')"><span class="t">
       <b>Splitter ${esc(sp.label)} • ${sp.ratio}</b>
-      <span class="sub">${sp.input ? 'Input jukt' : 'Input None'} • ${free.length} Free Port</span></span></button>
+      <span class="sub">${sp.input ? 'Input connected' : 'No input'} • ${free.length} free ports</span></span></button>
     <div class="cab-b"><div class="cap">Input</div>`;
 
   if (sp.input) {
@@ -283,10 +283,10 @@ function splitterHtml(sp) {
       style="background:${COLOR_HEX[sp.input.color]};color:${fg(sp.input.color)}"
       aria-label="Input Core ${sp.input.core_no}" onclick="pickInput(${sp.id},this)">${sp.input.core_no}</button>`]);
   } else {
-    h += `<div class="sub">None. Cableer ekti Free Core tjap kre "Splitterer Input" bechhe nin.</div>`;
+    h += `<div class="sub">No input. Tap a free cable core and select Splitter Input.</div>`;
   }
   h += `<div class="cap">Free Port</div>` +
-       (free.length ? dots(free.map(portDot)) : `<div class="sub">kono Free Port None</div>`);
+       (free.length ? dots(free.map(portDot)) : `<div class="sub">No free port</div>`);
   if (used.length) h += `<div class="cap">Used Port</div>` + dots(used.map(portDot));
   return h + `<button class="mini danger del-spl" onclick="deleteSplitter(${sp.id})">Delete this splitter</button></div></div>`;
 }
@@ -298,7 +298,7 @@ function toggleCab(key) {
   if (on) current.open.add(key); else current.open.delete(key);
 }
 
-/* ---------- sarkele tjap krle sab shit ---------- */
+/* ---------- Tap a circle to open the sub-sheet ---------- */
 function resetPicks() { picked.tgt = picked.prt = picked.pcore = null; }
 
 function pickCore(linkId, coreNo, anchor) {
@@ -344,7 +344,7 @@ function freeCoreSub(l, c, title) {
       `<button class="primary" onclick="linkCoreToPort()">Connect to port</button>`);
   }
 
-  h += opt('smsja: Cut / Damaged',
+  h += opt('Issue: Cut / Damaged',
     `<button class="danger full" onclick="setStatus('cut',${l.link_id},${c.no})">Mark as cut</button>
      <button class="danger full" onclick="setStatus('damaged',${l.link_id},${c.no})">Mark as damaged</button>`);
   return h;
@@ -370,7 +370,7 @@ function pickPort(sid, no, anchor) {
     return;
   }
   showSub(subHead(title, p.color) +
-    `<div class="sub">ei Port kon Coree jabe?</div>` +
+    `<div class="sub">Which core should this port connect to?</div>` +
     coresPicker('pcore', current.data.links, null) + chosenHtml('pcore') +
     `<button class="primary" onclick="linkPortToCore()">Connect to core</button>
      <p class="sub">To connect directly to a customer, open the Customer pin and select Connection.</p>`, anchor);
@@ -459,7 +459,7 @@ async function addSplitter() {
 }
 
 async function deleteSplitter(id) {
-  if (!confirm('ei Splitter muchhe phelben?')) return;
+  if (!confirm('Delete this splitter?')) return;
   try { await api(`/api/splitters/${id}`, 'DELETE'); await refreshPanel('Splitter deleted'); }
   catch (e) { toast(e.message, true); }
 }

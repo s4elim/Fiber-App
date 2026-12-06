@@ -13,7 +13,7 @@ const nodeData = {};   // id -> point information
 const sheetEl = document.getElementById('sheet');
 const subEl = document.getElementById('sub');
 const zoomHint = document.getElementById('zoomhint');
-let sheetTmp = null;   // mobail shiter sather osthaji pin
+let sheetTmp = null;   // Temporary pin associated with the mobile sheet
 let curPopup = null;   // dekstper ppap
 
 const isDesktop = () => window.matchMedia('(min-width: 760px) and (pointer: fine)').matches;
@@ -47,7 +47,7 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ---------- shit: dekstpe kliker jajgaj ppap, mobaile nich theke othe ---------- */
+/* ---------- Sheet: desktop popup or bottom sheet on mobile ---------- */
 function openSheet(title, html, o) {
   o = o || {};
   closeSheet();
@@ -92,8 +92,8 @@ function openNodeSheet(n) {
     info = `<p class="sub">${ports} • ${spl}</p>`;
   }
   const open = n.type === 'customer'
-    ? `<button class="primary" onclick="closeSheet();closeSub();openCustomerPanel(${n.id})">Connection View / din</button>`
-    : `<button class="primary" onclick="openTjPanel(${n.id})">Cable o Core</button>`;
+    ? `<button class="primary" onclick="closeSheet();closeSub();openCustomerPanel(${n.id})">View or Add Connection</button>`
+    : `<button class="primary" onclick="openTjPanel(${n.id})">Cables and Cores</button>`;
   const del = cfg.isAdmin ? `<button class="danger full" onclick="deleteNode(${n.id})">Delete</button>` : '';
   openSheet(`<b>${esc(n.name)}</b><span class="pill">${typeName}</span>`,
     `${info}${open}<p class="sub">Drag the pin to adjust its location.</p>${del}`,
@@ -214,7 +214,7 @@ function openAddSheet(latlng) {
   }).addTo(map);
 
   const tjOpts = cfg.tjTypes.map(t =>
-    `<option value="${t}" ${t === '4' ? 'selected' : ''}>${t === 'bamboo' ? 'Bamboo TJ' : t + ' Port'}</option>`).join('');
+    `<option value="${t}" ${t === '4' ? 'selected' : ''}>${t === 'bamboo' ? 'Bamboo TJ' : t + ' Ports'}</option>`).join('');
   const splOpts = cfg.splitters.map(s =>
     `<option value="${s}">${s === 'none' ? 'None' : s}</option>`).join('');
 
@@ -226,7 +226,7 @@ function openAddSheet(latlng) {
         <button type="button" data-t="olt">OLT</button>
       </div>
       <label><span id="f-name-text">TJ Name</span>
-        <input id="f-name" placeholder="jemn TJ-101" autocomplete="off"></label>
+        <input id="f-name" placeholder="For example TJ-101" autocomplete="off"></label>
       <div id="f-tj" class="two2">
         <label>Port <select id="f-tjtype">${tjOpts}</select></label>
         <label>Splitter <select id="f-spl">${splOpts}</select></label>
@@ -237,9 +237,9 @@ function openAddSheet(latlng) {
   let ftype = 'tj';
   const nameInput = root.querySelector('#f-name');
   const labels = {
-    tj: ['TJ Name', 'jemn TJ-101'],
-    customer: ['Customer ID', 'jemn C-2045'],
-    olt: ['OLT Name', 'jemn OLT-1']
+    tj: ['TJ Name', 'For example TJ-101'],
+    customer: ['Customer ID', 'For example C-2045'],
+    olt: ['OLT Name', 'For example OLT-1']
   };
   root.querySelectorAll('#f-seg button').forEach(b => b.addEventListener('click', () => {
     ftype = b.dataset.t;

@@ -20,7 +20,7 @@ def login():
             if not nxt.startswith("/") or nxt.startswith("//"):
                 nxt = url_for("nodes.map_page")
             return redirect(nxt)
-        flash("Username ba Password bhul.", "error")
+        flash("Incorrect username or password.", "error")
     return render_template("login.html")
 
 
@@ -38,7 +38,7 @@ def change_password():
         old = request.form.get("old", "")
         new = request.form.get("new", "")
         if not current_user.check_password(old):
-            flash("purno Password bhul.", "error")
+            flash("Incorrect old password.", "error")
         elif len(new) < 6:
             flash("New Password must contain at least 6 characters.", "error")
         else:
