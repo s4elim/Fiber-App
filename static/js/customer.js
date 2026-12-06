@@ -3,6 +3,35 @@ const dropLayer = L.layerGroup().addTo(map);
 const traceLayer = L.layerGroup().addTo(map);
 let cust = null;   // {id, info, near}
 
+const PATCH_CORD_OPTIONS = [
+  {value: '', label: 'None'},
+  {value: '0.5', label: 'Half meter'},
+  {value: '1', label: '1 meter'},
+  {value: '2', label: '2 meters'},
+  {value: '3', label: '3 meters'},
+  {value: '4', label: '4 meters'}
+];
+
+function normalizePatchCord(value) {
+  value = String(value || '').trim().toLowerCase();
+  if (value === 'half' || value === '0.5' || value === '0.5 m' || value === 'half meter') return '0.5';
+  value = value.replace(/meters?|metres?|m/g, '').trim();
+  return PATCH_CORD_OPTIONS.some(option => option.value === value) ? value : '';
+}
+
+function patchCordOptions(selected) {
+  selected = normalizePatchCord(selected);
+  return PATCH_CORD_OPTIONS.map(option =>
+    `<option value="${option.value}" ${option.value === selected ? 'selected' : ''}>${option.label}</option>`
+  ).join('');
+}
+
+function patchCordLabel(value) {
+  value = normalizePatchCord(value);
+  const option = PATCH_CORD_OPTIONS.find(item => item.value === value);
+  return option && option.value ? option.label : '-';
+}
+
 async function loadDrops() {
   if (map.getZoom() < MIN_ZOOM) { dropLayer.clearLayers(); return; }
   try {
@@ -45,12 +74,14 @@ function renderCustomerPanel() {
         <p><b>ONU ID:</b> ${esc(k.onu_id)}</p>
         <p><b>TJ:</b> ${esc(k.tj_name)}</p>
         ${where}
-        <p><b>Patch Cord:</b> ${esc(k.patch_cord || '-')}</p>
+        <p><b>Patch Cord:</b> ${esc(patchCordLabel(k.patch_cord))}</p>
       </div>
       <button class="primary" onclick="traceCustomer(${c.id})">Trace Path to OLT</button>
       ${opt('Edit information or disconnect', `
         <label>ONU ID <input id="c-onu" value="${esc(k.onu_id)}"></label>
-        <label>Patch Cord <input id="c-patch" value="${esc(k.patch_cord || '')}"></label>
+        <label>Patch Cord
+          <select id="c-patch">${patchCordOptions(k.patch_cord)}</select>
+        </label>
         <button onclick="updateCustomer()">Save</button>
         <button class="danger full" onclick="disconnectCustomer('${k.kind}', ${k.conn_id})">Connection Disconnect</button>`)}`;
   } else if (!near.length) {
@@ -63,7 +94,9 @@ function renderCustomerPanel() {
             `<option value="${t.id}">${esc(t.name)} • ${fmtDist(t.d)}</option>`).join('')}</select></label>
         <div class="cap">Select a core or splitter port to connect (✕ = Used)</div>
         <div id="c-how"></div>
-        <label>Patch Cord (Optional) <input id="c-patch" placeholder="For example 3 m" autocomplete="off"></label>
+        <label>Patch Cord (Optional)
+          <select id="c-patch">${patchCordOptions('')}</select>
+        </label>
         <button class="primary" onclick="connectCustomer()">Add Connection</button></div>`;
   }
   panel.innerHTML = h;

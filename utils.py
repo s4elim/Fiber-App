@@ -16,6 +16,7 @@ COLOR_HEX = {
 TJ_TYPES = ["2", "4", "6", "8", "bamboo"]
 SPLITTERS = ["none", "1:2", "1:4", "1:8", "1:16", "1:32", "1:64"]
 CORE_COUNTS = [1, 2, 4, 6, 12, 24]
+PATCH_CORD_OPTIONS = ["0.5", "1", "2", "3", "4"]
 ROLES = ["technician", "admin", "root"]
 
 

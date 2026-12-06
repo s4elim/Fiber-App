@@ -1,3 +1,5 @@
+import re
+
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func
@@ -5,9 +7,17 @@ from sqlalchemy import func
 from models import (CoreAllocation, FiberLink, Node, Splice, Splitter,
                     SplitterPort, db)
 from routes.cables import core_use, err, log, splice_at
-from utils import color_of, splitter_ports
+from utils import PATCH_CORD_OPTIONS, color_of, splitter_ports
 
 bp = Blueprint("customers", __name__)
+
+
+def normalize_patch_cord(value):
+    value = str(value or "").strip().lower()
+    if value in ("half", "0.5", "0.5 m", "half meter"):
+        return "0.5"
+    value = re.sub(r"\s*(meters?|metres?|m)\s*$", "", value).strip()
+    return value if value in PATCH_CORD_OPTIONS else ""
 
 
 def get_customer(cid):
@@ -62,7 +72,7 @@ def connect(cid):
         return err("Customer not found", 404)
     d = request.get_json(silent=True) or {}
     onu = str(d.get("onu_id", "")).strip()[:40]
-    patch = str(d.get("patch_cord", "")).strip()[:40]
+    patch = normalize_patch_cord(d.get("patch_cord", ""))
     mode = d.get("mode")
 
     if not onu:
@@ -126,7 +136,7 @@ def update_connection(cid):
         return err("Connection not found", 404)
     d = request.get_json(silent=True) or {}
     onu = str(d.get("onu_id", "")).strip()[:40]
-    patch = str(d.get("patch_cord", "")).strip()[:40]
+    patch = normalize_patch_cord(d.get("patch_cord", ""))
     if not onu:
         return err("Enter ONU ID")
     if onu_taken(onu, skip=c):
