@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="{{ brand.dark }}">
+  <title>{% block title %}{{ company_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>:root { --brand: {{ brand.color }}; --brand-dark: {{ brand.dark }}; --brand-soft: {{ brand.soft }}; }</style>
+  {% if logo_url %}<link rel="icon" href="{{ logo_url }}">{% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  {% if current_user.is_authenticated %}
+  <header class="topbar">
+    <a class="brand{% if logo_url %} has-logo{% endif %}" href="{{ url_for('nodes.map_page') }}">
+      {% if logo_url %}<img class="logo" src="{{ logo_url }}" alt="">{% endif %}<span>{{ company_name }}</span>
+    </a>
+
+    <div class="tb-right">
+      {% if current_user.is_admin %}
+      <a class="icon-btn" href="{{ url_for('notifications.page') }}" aria-label="নোটিফিকেশন">🔔<span class="badge" id="nbadge" {% if not unread %}hidden{% endif %}>{{ unread }}</span></a>
+      {% endif %}
+
+      <div class="usermenu">
+        <button class="user-btn" id="user-btn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="avatar">{{ current_user.name[:1]|upper }}</span>
+          <span class="uname">{{ current_user.name }}</span><span class="caret">▾</span>
+        </button>
+        <div class="dropdown" id="user-dd" hidden>
+          <div class="dd-head">
+            <b>{{ current_user.name }}</b>
+            <div class="sub">@{{ current_user.username }} • {{ {'technician': 'টেকনিশিয়ান', 'admin': 'অ্যাডমিন', 'root': 'Root'}.get(current_user.role, current_user.role) }}</div>
+          </div>
+          <div class="dd-sep"></div>
+          <a href="{{ url_for('nodes.map_page') }}">ম্যাপ</a>
+
+          {% if current_user.is_admin %}
+          <div class="dd-cap">অ্যাডমিন</div>
+          <a href="{{ url_for('reports.report') }}">রিপোর্ট</a>
+          <a href="{{ url_for('admin.activity') }}">কাজের লগ</a>
+          <a href="{{ url_for('export.export_kml') }}">KML ডাউনলোড</a>
+          {% endif %}
+
+          {% if current_user.role == 'root' %}
+          <div class="dd-cap">Root</div>
+          <a href="{{ url_for('admin.users') }}">ইউজার ও টিম</a>
+          <a href="{{ url_for('admin.settings') }}">কোম্পানি সেটিংস</a>
+          {% endif %}
+
+          <div class="dd-sep"></div>
+          <a href="{{ url_for('auth.change_password') }}">পাসওয়ার্ড বদলান</a>
+          <a class="out" href="{{ url_for('auth.logout') }}">লগআউট</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('user-btn');
+      var dd = document.getElementById('user-dd');
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willOpen = dd.hidden;
+        dd.hidden = !willOpen;
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (!dd.contains(e.target)) { dd.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') dd.hidden = true;
+      });
+    })();
+    {% if current_user.is_admin %}
+    function refreshBadge() {
+      fetch('/api/notifications/count').then(function (r) { return r.json(); }).then(function (d) {
+        var b = document.getElementById('nbadge');
+        if (b) { b.textContent = d.count; b.hidden = !d.count; }
+      }).catch(function () {});
+    }
+    setInterval(refreshBadge, 60000);
+    {% endif %}
+  </script>
+  {% endif %}
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}<div class="flashes">
+      {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+    </div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</body>
+</html>

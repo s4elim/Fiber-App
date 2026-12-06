@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}রিপোর্ট{% endblock %}
+{% block content %}
+<main class="card">
+  <h1>টিমের কাজের রিপোর্ট</h1>
+  <form method="get" class="grid">
+    <label>সময়
+      <select name="range">
+        <option value="today" {{ 'selected' if rng == 'today' }}>আজ</option>
+        <option value="week" {{ 'selected' if rng == 'week' }}>গত ৭ দিন</option>
+        <option value="custom" {{ 'selected' if rng == 'custom' }}>কাস্টম (নিচের তারিখ)</option>
+      </select>
+    </label>
+    <label>শুরু <input type="date" name="from" value="{{ start }}"></label>
+    <label>শেষ <input type="date" name="to" value="{{ end }}"></label>
+    <label>টিম
+      <select name="team">
+        <option value="">সব টিম</option>
+        {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if team_id == t.id }}>{{ t.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> নিষ্ক্রিয় ইউজারসহ</label>
+    <button class="primary" type="submit">দেখুন</button>
+  </form>
+
+  <h2>{{ start }} থেকে {{ end }}</h2>
+
+  <h3>টিম অনুযায়ী</h3>
+  <table>
+    <thead><tr><th>টিম</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>মোট কাজ</th></tr></thead>
+    <tbody>
+    {% for name, vals in by_team.items() %}
+      <tr><td>{{ name }}</td>{% for v in vals %}<td>{{ v }}</td>{% endfor %}</tr>
+    {% else %}
+      <tr><td colspan="{{ col_names|length + 2 }}" class="muted">এই সময়ে কোনো ইউজার/কাজ নেই।</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>ইউজার অনুযায়ী</h3>
+  <table>
+    <thead><tr><th>নাম</th><th>টিম</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>মোট কাজ</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td><a href="?{{ base_qs }}&user={{ r.user.id }}">{{ r.user.name }}</a></td>
+        <td>{{ r.team }}</td>
+        {% for v in r.cells %}<td>{{ v }}</td>{% endfor %}
+        <td><b>{{ r.total }}</b></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>কাজের তালিকা {% if detail_uid %}(একজন ইউজার) <a href="?{{ base_qs }}">সবাই</a>{% endif %}</h3>
+  <table>
+    <thead><tr><th>সময়</th><th>কে</th><th>কাজ</th><th>বিবরণ</th></tr></thead>
+    <tbody>
+    {% for d in detail %}
+      <tr><td>{{ d.time }}</td><td>{{ d.user }}</td><td>{{ d.action }}</td><td>{{ d.note }}</td></tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">কোনো কাজ নেই।</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</main>
+{% endblock %}

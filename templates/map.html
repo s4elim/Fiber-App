@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}ম্যাপ{% endblock %}
+{% block bodyclass %}mappage{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+{% endblock %}
+{% block content %}
+<div id="map"></div>
+<div id="toast" hidden></div>
+<div id="zoomhint" hidden>পয়েন্ট দেখতে ম্যাপ আরও জুম করুন</div>
+
+<div id="searchbox">
+  <input id="q" type="search" placeholder="TJ নাম, কাস্টমার ID বা ONU ID খুঁজুন" autocomplete="off">
+  <div id="qres"></div>
+</div>
+<button id="locate" type="button" title="আমার লোকেশন">আমার লোকেশন</button>
+
+<div id="panel" hidden></div>
+<div id="sheet" hidden></div>
+<div id="sub" hidden></div>
+
+<script>
+  window.APP = {
+    center: [{{ center[0] }}, {{ center[1] }}],
+    zoom: {{ zoom }},
+    tjTypes: {{ tj_types|tojson }},
+    splitters: {{ splitters|tojson }},
+    isAdmin: {{ 'true' if current_user.is_admin else 'false' }}
+  };
+</script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/panel.js') }}"></script>
+<script src="{{ url_for('static', filename='js/customer.js') }}"></script>
+{% endblock %}
