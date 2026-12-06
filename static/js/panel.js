@@ -207,29 +207,15 @@ function hopForm() {
   } catch (e) {}
 
   return `<label>Destination point
-            <input id="hop-q" type="search" placeholder="Search by name (if unknown)" oninput="hopSearch()" autocomplete="off">
             <select id="hop-to" onchange="highlightDestination(this.value)">${nearOptions(near)}</select></label>
           <div class="two">
             <label>Fiber Code <input id="hop-code" inputmode="numeric" pattern="[0-9]*" placeholder="123456" value="${esc(lastCode)}"></label>
             <label>Core
-              <input id="hop-cores" type="number" inputmode="numeric" min="1" value="${lastCore}" list="core-options">
-              <datalist id="core-options">${CORE_COUNTS.map(n => `<option value="${n}"></option>`).join('')}</datalist>
+              <select id="hop-cores">${CORE_COUNTS.map(n =>
+                `<option ${n === lastCore ? 'selected' : ''}>${n}</option>`).join('')}</select>
             </label>
           </div>
           <button class="primary" onclick="addHop()">Add cable</button>`;
-}
-
-let hopTimer;
-function hopSearch() {
-  clearTimeout(hopTimer);
-  hopTimer = setTimeout(async () => {
-    const q = document.getElementById('hop-q').value.trim();
-    try {
-      const rows = await api(`/api/nodes/near?node=${current.nodeId}&types=tj,olt&limit=30&q=${encodeURIComponent(q)}`);
-      document.getElementById('hop-to').innerHTML =
-        rows.length ? nearOptions(rows) : '<option value="">Nothing found</option>';
-    } catch (e) { toast(e.message, true); }
-  }, 300);
 }
 
 /* ---------- Cable: tap a header to expand its cores ---------- */
