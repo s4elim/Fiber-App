@@ -29,6 +29,14 @@ def page():
 @login_required
 def count():
     n = 0
+    latest_id = None
+    latest_message = None
     if current_user.is_admin:
         n = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
-    return jsonify(count=n)
+        latest = (Notification.query
+                  .filter_by(user_id=current_user.id, is_read=False)
+                  .order_by(Notification.id.desc()).first())
+        if latest:
+            latest_id = latest.id
+            latest_message = latest.message
+    return jsonify(count=n, latest_id=latest_id, latest_message=latest_message)

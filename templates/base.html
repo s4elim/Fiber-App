@@ -101,13 +101,51 @@
       });
     })();
     {% if current_user.is_admin %}
-    function refreshBadge() {
-      fetch('/api/notifications/count').then(function (r) { return r.json(); }).then(function (d) {
+    var bellLink = document.querySelector('.icon-btn[aria-label="Notifications"]');
+    var notificationStorageKey = 'lastNotifiedNotificationId';
+    var notificationPermissionRequested = false;
+
+    function requestNotificationPermission() {
+      if (!('Notification' in window) || Notification.permission !== 'default') return;
+      Notification.requestPermission().catch(function () {});
+    }
+
+    if (bellLink) {
+      bellLink.addEventListener('click', requestNotificationPermission);
+    }
+
+    function showBrowserNotification(message) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+      try {
+        var notification = new Notification('Fiber Field Manager', {
+          body: message,
+          tag: 'fiber-field-notification'
+        });
+        notification.onclick = function () {
+          window.focus();
+          notification.close();
+          window.location.href = '/notifications';
+        };
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function refreshNotifications() {
+      fetch('/api/notifications/count', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (d) {
         var b = document.getElementById('nbadge');
         if (b) { b.textContent = d.count; b.hidden = !d.count; }
+        if (!d.latest_id) return;
+        var lastId = null;
+        try { lastId = localStorage.getItem(notificationStorageKey); } catch (e) {}
+        if (String(d.latest_id) !== lastId) {
+          if (showBrowserNotification(d.latest_message || 'You have a new notification.')) {
+            try { localStorage.setItem(notificationStorageKey, String(d.latest_id)); } catch (e) {}
+          }
+        }
       }).catch(function () {});
     }
-    setInterval(refreshBadge, 60000);
+    refreshNotifications();
+    setInterval(refreshNotifications, 15000);
     {% endif %}
   </script>
   {% endif %}
