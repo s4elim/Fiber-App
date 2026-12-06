@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}কাজের লগ{% endblock %}
+{% block title %}Activityer lg{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>সাম্প্রতিক কাজ</h1>
-  {% if not rows %}<p class="muted">এখনো কোনো কাজ হয়নি। ম্যাপে একটি TJ যোগ করলে এখানে দেখা যাবে।</p>{% endif %}
+  <h1>samprtik Activity</h1>
+  {% if not rows %}<p class="muted">No activity yet. Add a TJ on the map to see it here.</p>{% endif %}
   <table>
-    <thead><tr><th>সময় (UTC)</th><th>কে</th><th>কাজ</th><th>বিবরণ</th></tr></thead>
+    <thead><tr><th>Time (UTC)</th><th>ke</th><th>Activity</th><th>Details</th></tr></thead>
     <tbody>
     {% for log, uname in rows %}
       <tr><td>{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ uname or '-' }}</td>

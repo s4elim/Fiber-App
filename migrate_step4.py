@@ -7,7 +7,7 @@ cols = [r[1] for r in con.execute("PRAGMA table_info(splice)")]
 if "splitter_out" not in cols:
     con.execute("ALTER TABLE splice ADD COLUMN splitter_out INTEGER")
     con.commit()
-    print("splitter_out কলাম যোগ হয়েছে")
+    print("Added splitter_out column")
 else:
-    print("কলাম আগে থেকেই আছে")
+    print("Column already exists")
 con.close()

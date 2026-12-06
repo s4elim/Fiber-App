@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}লগইন{% endblock %}
+{% block title %}Login{% endblock %}
 {% block bodyclass %}auth{% endblock %}
 {% block content %}
 <main class="card narrow">
   {% if logo_url %}<img class="auth-logo" src="{{ logo_url }}" alt="">{% endif %}
   <h1>{{ company_name }}</h1>
-  <p class="muted">কাজ শুরু করতে লগইন করুন।</p>
+  <p class="muted">Log in to start working.</p>
   <form method="post">
-    <label>ইউজারনেম <input name="username" autocomplete="username" autofocus required></label>
-    <label>পাসওয়ার্ড <input name="password" type="password" autocomplete="current-password" required></label>
-    <button class="primary" type="submit">লগইন</button>
+    <label>Username <input name="username" autocomplete="username" autofocus required></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Login</button>
   </form>
 </main>
 {% endblock %}

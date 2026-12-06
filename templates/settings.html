@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}কোম্পানি সেটিংস{% endblock %}
+{% block title %}Company Settings{% endblock %}
 {% block content %}
 <main class="card narrow">
-  <h1>কোম্পানি সেটিংস</h1>
+  <h1>Company Settings</h1>
   <form method="post" enctype="multipart/form-data">
-    <label>কোম্পানির নাম
+    <label>Company name
       <input name="company_name" value="{{ company_name }}" maxlength="60" required></label>
-    <label>অ্যাপের রং (গাঢ় রং বেছে নিন)
+    <label>App Color (Choose a dark color)
       <input type="color" name="brand_color" value="{{ brand.color }}"></label>
-    <label>লোগো (PNG, JPG বা WEBP, সর্বোচ্চ ২ MB)
-      {% if logo_url %}<img class="logo-prev" src="{{ logo_url }}" alt="বর্তমান লোগো">{% endif %}
+    <label>logo (PNG, JPG ba WEBP, Maximum 2 MB)
+      {% if logo_url %}<img class="logo-prev" src="{{ logo_url }}" alt="Current Logo">{% endif %}
       <input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>
-    <button class="primary" type="submit">সেভ করুন</button>
+    <button class="primary" type="submit">Save</button>
   </form>
   {% if logo_url %}
   <form method="post" action="{{ url_for('admin.remove_logo') }}">
-    <button class="danger mini" type="submit">লোগো সরান</button>
+    <button class="danger mini" type="submit">Remove Logo</button>
   </form>
   {% endif %}
 </main>

@@ -16,7 +16,7 @@ def create_app():
 
     login_manager = LoginManager(app)
     login_manager.login_view = "auth.login"
-    login_manager.login_message = "প্রথমে লগইন করুন।"
+    login_manager.login_message = "Please log in first."
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -44,12 +44,12 @@ def create_app():
     def index():
         return redirect(url_for("nodes.map_page"))
 
-    # ---- সব পেজে কোম্পানির নাম, লোগো ও রং ----
+    # ---- Company name, logo, and color on every page ----
     @app.context_processor
     def inject_brand():
         try:
             s = all_settings()
-        except Exception:      # টেবিল এখনো বানানো না হলে
+        except Exception:      # If the table has not been created yet
             db.session.rollback()
             s = {}
         color = s.get("brand_color")
@@ -69,49 +69,49 @@ def create_app():
         try:
             if current_user.is_authenticated and current_user.is_admin:
                 n = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
-        except Exception:      # টেবিল এখনো না থাকলে
+        except Exception:      # If the table does not exist yet
             db.session.rollback()
         return dict(unread=n)
 
     
-    # ---- কমান্ড: flask init-db ----
+    # ---- kmand: flask init-db ----
     @app.cli.command("init-db")
-    @click.option("--password", default="admin123", help="root ইউজারের পাসওয়ার্ড")
+    @click.option("--password", default="admin123", help="root user password")
     def init_db(password):
-        """ডাটাবেস টেবিল তৈরি করে ও প্রথম root ইউজার বানায়।"""
+        """Creates database tables and the first root user."""
         db.create_all()
         if not User.query.filter_by(username="root").first():
             u = User(name="Root Admin", username="root", role="root")
             u.set_password(password)
             db.session.add(u)
             db.session.commit()
-            print(f"root ইউজার তৈরি হয়েছে। ইউজারনেম: root, পাসওয়ার্ড: {password}")
-            print("লগইনের পর অবশ্যই পাসওয়ার্ড বদলে নিন।")
+            print(f"Root user created. Username: root, password: {password}")
+            print("Change the password after logging in.")
         else:
-            print("টেবিল ঠিক আছে; root ইউজার আগে থেকেই আছে।")
+            print("The tables are ready; the root user already exists.")
 
-    # ---- কমান্ড: flask init-company ----
+    # ---- kmand: flask init-company ----
     @app.cli.command("init-company")
-    @click.option("--name", required=True, help="কোম্পানির নাম")
-    @click.option("--username", default="root", help="প্রথম root ইউজারের নাম")
-    @click.option("--password", required=True, help="root ইউজারের পাসওয়ার্ড")
+    @click.option("--name", required=True, help="Company name")
+    @click.option("--username", default="root", help="First root user name")
+    @click.option("--password", required=True, help="root user password")
     def init_company(name, username, password):
-        """নতুন কোম্পানির ডাটাবেস, নাম ও প্রথম root ইউজার বানায়।"""
+        """Creates a new company database and first root user."""
         db.create_all()
         set_setting("company_name", name)
         if User.query.filter_by(username=username).first():
-            print("এই ইউজারনেম আগে থেকেই আছে।")
+            print("This username already exists.")
             return
         u = User(name="Owner", username=username, role="root")
         u.set_password(password)
         db.session.add(u)
         db.session.commit()
-        print(f"'{name}' তৈরি হয়েছে। root ইউজার: {username}")
+        print(f"'{name}' created. Root user: {username}")
 
-    # ---- কমান্ড: flask backup (শুধু SQLite) ----
+    # ---- Command: flask backup (SQLite only) ----
     @app.cli.command("backup")
     def backup():
-        """ডাটাবেস ও লোগো একটি zip ফাইলে সংরক্ষণ করে।"""
+        """Saves the database and logo in a zip file."""
         import sqlite3
         import tempfile
         import zipfile
@@ -119,7 +119,7 @@ def create_app():
 
         uri = app.config["SQLALCHEMY_DATABASE_URI"]
         if not uri.startswith("sqlite:///"):
-            print("এই কমান্ড শুধু SQLite-এর জন্য।")
+            print("This command is for SQLite only.")
             return
         db_path = uri[len("sqlite:///"):]
         out_dir = os.path.join(os.path.dirname(db_path), "backups")
@@ -136,7 +136,7 @@ def create_app():
                 up = app.config["UPLOAD_DIR"]
                 for fn in os.listdir(up):
                     z.write(os.path.join(up, fn), "uploads/" + fn)
-        print("ব্যাকআপ তৈরি হয়েছে:", out)
+        print("Backup created:", out)
     with app.app_context():
         db.create_all()
     return app

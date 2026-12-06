@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,7 +7,7 @@
   <title>{% block title %}{{ company_name }}{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>:root { --brand: {{ brand.color }}; --brand-dark: {{ brand.dark }}; --brand-soft: {{ brand.soft }}; }</style>
   {% if logo_url %}<link rel="icon" href="{{ logo_url }}">{% endif %}
@@ -22,7 +22,7 @@
 
     <div class="tb-right">
       {% if current_user.is_admin %}
-      <a class="icon-btn" href="{{ url_for('notifications.page') }}" aria-label="নোটিফিকেশন">🔔<span class="badge" id="nbadge" {% if not unread %}hidden{% endif %}>{{ unread }}</span></a>
+      <a class="icon-btn" href="{{ url_for('notifications.page') }}" aria-label="Notifications">🔔<span class="badge" id="nbadge" {% if not unread %}hidden{% endif %}>{{ unread }}</span></a>
       {% endif %}
 
       <div class="usermenu">
@@ -33,27 +33,27 @@
         <div class="dropdown" id="user-dd" hidden>
           <div class="dd-head">
             <b>{{ current_user.name }}</b>
-            <div class="sub">@{{ current_user.username }} • {{ {'technician': 'টেকনিশিয়ান', 'admin': 'অ্যাডমিন', 'root': 'Root'}.get(current_user.role, current_user.role) }}</div>
+            <div class="sub">@{{ current_user.username }} • {{ {'technician': 'Technician', 'admin': 'Admin', 'root': 'Root'}.get(current_user.role, current_user.role) }}</div>
           </div>
           <div class="dd-sep"></div>
-          <a href="{{ url_for('nodes.map_page') }}">ম্যাপ</a>
+          <a href="{{ url_for('nodes.map_page') }}">Map</a>
 
           {% if current_user.is_admin %}
-          <div class="dd-cap">অ্যাডমিন</div>
-          <a href="{{ url_for('reports.report') }}">রিপোর্ট</a>
-          <a href="{{ url_for('admin.activity') }}">কাজের লগ</a>
-          <a href="{{ url_for('export.export_kml') }}">KML ডাউনলোড</a>
+          <div class="dd-cap">Admin</div>
+          <a href="{{ url_for('reports.report') }}">Report</a>
+          <a href="{{ url_for('admin.activity') }}">Activityer lg</a>
+          <a href="{{ url_for('export.export_kml') }}">KML daunlod</a>
           {% endif %}
 
           {% if current_user.role == 'root' %}
           <div class="dd-cap">Root</div>
-          <a href="{{ url_for('admin.users') }}">ইউজার ও টিম</a>
-          <a href="{{ url_for('admin.settings') }}">কোম্পানি সেটিংস</a>
+          <a href="{{ url_for('admin.users') }}">User o Team</a>
+          <a href="{{ url_for('admin.settings') }}">Company Settings</a>
           {% endif %}
 
           <div class="dd-sep"></div>
-          <a href="{{ url_for('auth.change_password') }}">পাসওয়ার্ড বদলান</a>
-          <a class="out" href="{{ url_for('auth.logout') }}">লগআউট</a>
+          <a href="{{ url_for('auth.change_password') }}">Change Password</a>
+          <a class="out" href="{{ url_for('auth.logout') }}">lgaut</a>
         </div>
       </div>
     </div>

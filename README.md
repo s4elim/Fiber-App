@@ -1,52 +1,42 @@
-# Fiber Field Manager — ধাপ ১
+# Fiber Field Manager
 
-লগইন + রোল (technician / admin / root) + OpenStreetMap ম্যাপে TJ, কাস্টমার ও OLT যোগ।
+Login and role management (`technician`, `admin`, `root`) with an OpenStreetMap interface for TJ, customer, and OLT points.
 
-## চালানোর নিয়ম (VS Code টার্মিনালে)
+## Run locally
 
 ```bash
-# ১) ভার্চুয়াল এনভায়রনমেন্ট
+# 1) Create a virtual environment
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # Linux / Mac
+venv\Scripts\activate
 
-# ২) প্যাকেজ ইনস্টল
+# 2) Install packages
 pip install -r requirements.txt
 
-# ৩) ডাটাবেস ও root ইউজার তৈরি (একবারই)
-flask --app app init-db --password আপনার_পাসওয়ার্ড
+# 3) Create the database and root user
+flask --app app init-db --password YOUR_PASSWORD
 
-# ৪) সার্ভার চালু
+# 4) Start the server
 python app.py
 ```
 
-ব্রাউজারে খুলুন: http://127.0.0.1:5000  
-লগইন: ইউজারনেম `root`, পাসওয়ার্ড আপনার দেওয়াটি (না দিলে `admin123`)।
+Open http://127.0.0.1:5000.
 
-## কী কী করা যাবে
+## Features
 
-- ম্যাপে ক্লিক → পপআপে **TJ বক্স** (ডিফল্ট) / **কাস্টমার** / **OLT** বাছাই → নাম দিয়ে সেভ
-- TJ: পোর্ট 2/4/6/8/Bamboo, স্প্লিটার None/1:4/1:8/1:16/1:32/1:64
-- পিন ড্র্যাগ করে লোকেশন ঠিক করা (অটো সেভ)
-- "আমার লোকেশন" বাটন (GPS)
-- root: ইউজার যোগ, রোল বদলানো, নিষ্ক্রিয় করা (`/admin/users`)
-- admin/root: কাজের লগ (`/admin/log`) ও পয়েন্ট মুছতে পারা
+- Add TJ, customer, and OLT points on the map
+- Drag pins to update locations
+- Use the My Location button to locate the current device
+- View KML exports and activity reports
+- Manage users, roles, teams, company settings, and logos
 
-## ফোল্ডার
+## Folder structure
 
+```text
+app.py            Application setup and CLI commands
+config.py         Environment settings
+models.py         Database models
+utils.py          Fiber colors and utility functions
+routes/           Flask blueprints
+templates/        HTML templates
+static/           CSS and JavaScript
 ```
-app.py            অ্যাপ শুরু + init-db কমান্ড
-config.py         সেটিংস (SECRET_KEY, DATABASE_URL, ম্যাপের কেন্দ্র)
-models.py         সব টেবিল (ধাপ ২-এর FiberLink, CoreAllocation আগে থেকেই আছে)
-utils.py          ১২ কালার, TJ/স্প্লিটার তালিকা
-routes/           auth.py, nodes.py, admin.py
-templates/        HTML
-static/           css, js/map.js
-```
-
-## পরে করবেন
-
-- `config.py` বা environment-এ `SECRET_KEY` বদলান
-- ম্যাপের শুরুর অবস্থান `config.py` এর `MAP_CENTER` এ নিজের এলাকার lat/lng দিন
-- মোবাইলে GPS চালাতে HTTPS লাগবে (ডেপ্লয়ের সময়)
-- PostgreSQL ব্যবহার: `DATABASE_URL=postgresql://user:pass@localhost/fiber` সেট করে `pip install psycopg2-binary`

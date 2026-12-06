@@ -2,7 +2,7 @@ from models import Notification, User, db
 
 
 def notify_admins(message, link=None, exclude_id=None):
-    """সব সক্রিয় admin ও root-কে নোটিফিকেশন পাঠায় (commit ডাকার ফাংশন করবে)"""
+    """sb Active admin o root-ke Notifications pathaj (commit dakar phangshn krbe)"""
     users = User.query.filter(User.role.in_(["admin", "root"]),
                               User.is_active_user.is_(True)).all()
     for u in users:

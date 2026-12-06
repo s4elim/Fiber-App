@@ -45,8 +45,8 @@ def export_kml():
     tjs, custs, olts = [], [], []
     for n in nodes.values():
         if n.type == "tj":
-            ports = "Bamboo TJ" if n.tj_type == "bamboo" else f"{n.tj_type} পোর্ট"
-            tjs.append(point(n, f"{ports}, স্প্লিটার: {n.splitter}"))
+            ports = "Bamboo TJ" if n.tj_type == "bamboo" else f"{n.tj_type} Port"
+            tjs.append(point(n, f"{ports}, Splitter: {n.splitter}"))
         elif n.type == "customer":
             custs.append(point(n, f"ONU: {onu.get(n.id, '-')}"))
         else:
@@ -56,7 +56,7 @@ def export_kml():
     for l in FiberLink.query.all():
         a, b = nodes.get(l.from_node), nodes.get(l.to_node)
         if a and b:
-            fibers.append(line(f"ফাইবার {l.fiber_code}", f"{l.core_count} কোর • {a.name} ↔ {b.name}",
+            fibers.append(line(f"Fiber {l.fiber_code}", f"{l.core_count} cores • {a.name} ↔ {b.name}",
                                a, b, "fiber"))
 
     drops = []
@@ -65,13 +65,13 @@ def export_kml():
         if tj and c:
             drops.append(line(c.name, f"ONU: {s.onu_id or '-'}", tj, c, "drop"))
 
-    kml = (HEAD + folder("TJ বক্স", tjs) + folder("কাস্টমার", custs) + folder("OLT", olts)
-           + folder("ফাইবার ক্যাবল", fibers) + folder("ড্রপ ক্যাবল", drops)
+    kml = (HEAD + folder("TJ boxes", tjs) + folder("Customers", custs) + folder("OLTs", olts)
+           + folder("Fiber cables", fibers) + folder("Drop cables", drops)
            + "</Document></kml>")
 
     db.session.add(ActivityLog(user_id=current_user.id, action="export_kml",
-                               note=f"{len(nodes)} পয়েন্ট"))
-    notify_admins(f"{current_user.name} KML ফাইল ডাউনলোড করেছেন ({len(nodes)} পয়েন্ট)",
+                               note=f"{len(nodes)} points"))
+    notify_admins(f"{current_user.name} downloaded a KML file ({len(nodes)} points)",
                   exclude_id=current_user.id)
     db.session.commit()
     return Response(kml.encode("utf-8"),

@@ -32,7 +32,7 @@ def _rgb(c):
 
 
 def mix(c, other, t):
-    """c রংকে other রঙের সাথে t অনুপাতে মেশায় (0 থেকে 1)"""
+    """Mix color c with another color at ratio t (from 0 to 1)."""
     a, b = _rgb(c), _rgb(other)
     return "#%02x%02x%02x" % tuple(round(a[i] * (1 - t) + b[i] * t) for i in range(3))
 

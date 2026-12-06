@@ -1,45 +1,45 @@
 {% extends "base.html" %}
-{% block title %}রিপোর্ট{% endblock %}
+{% block title %}Report{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>টিমের কাজের রিপোর্ট</h1>
+  <h1>Teamer Activityer Report</h1>
   <form method="get" class="grid">
-    <label>সময়
+    <label>Time
       <select name="range">
-        <option value="today" {{ 'selected' if rng == 'today' }}>আজ</option>
-        <option value="week" {{ 'selected' if rng == 'week' }}>গত ৭ দিন</option>
-        <option value="custom" {{ 'selected' if rng == 'custom' }}>কাস্টম (নিচের তারিখ)</option>
+        <option value="today" {{ 'selected' if rng == 'today' }}>Today</option>
+        <option value="week" {{ 'selected' if rng == 'week' }}>Last 7 days</option>
+        <option value="custom" {{ 'selected' if rng == 'custom' }}>Custom (date below)</option>
       </select>
     </label>
-    <label>শুরু <input type="date" name="from" value="{{ start }}"></label>
-    <label>শেষ <input type="date" name="to" value="{{ end }}"></label>
-    <label>টিম
+    <label>Start <input type="date" name="from" value="{{ start }}"></label>
+    <label>End <input type="date" name="to" value="{{ end }}"></label>
+    <label>Team
       <select name="team">
-        <option value="">সব টিম</option>
+        <option value="">sb Team</option>
         {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if team_id == t.id }}>{{ t.name }}</option>{% endfor %}
       </select>
     </label>
-    <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> নিষ্ক্রিয় ইউজারসহ</label>
-    <button class="primary" type="submit">দেখুন</button>
+    <label><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Inactive Usersh</label>
+    <button class="primary" type="submit">View</button>
   </form>
 
-  <h2>{{ start }} থেকে {{ end }}</h2>
+  <h2>{{ start }} theke {{ end }}</h2>
 
-  <h3>টিম অনুযায়ী</h3>
+  <h3>By Team</h3>
   <table>
-    <thead><tr><th>টিম</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>মোট কাজ</th></tr></thead>
+    <thead><tr><th>Team</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>Total Work</th></tr></thead>
     <tbody>
     {% for name, vals in by_team.items() %}
       <tr><td>{{ name }}</td>{% for v in vals %}<td>{{ v }}</td>{% endfor %}</tr>
     {% else %}
-      <tr><td colspan="{{ col_names|length + 2 }}" class="muted">এই সময়ে কোনো ইউজার/কাজ নেই।</td></tr>
+      <tr><td colspan="{{ col_names|length + 2 }}" class="muted">ei Timee kono User/Activity None.</td></tr>
     {% endfor %}
     </tbody>
   </table>
 
-  <h3>ইউজার অনুযায়ী</h3>
+  <h3>User onujaji</h3>
   <table>
-    <thead><tr><th>নাম</th><th>টিম</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>মোট কাজ</th></tr></thead>
+    <thead><tr><th>Name</th><th>Team</th>{% for c in col_names %}<th>{{ c }}</th>{% endfor %}<th>Total Work</th></tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
@@ -52,14 +52,14 @@
     </tbody>
   </table>
 
-  <h3>কাজের তালিকা {% if detail_uid %}(একজন ইউজার) <a href="?{{ base_qs }}">সবাই</a>{% endif %}</h3>
+  <h3>Activity List {% if detail_uid %}(ekjn User) <a href="?{{ base_qs }}">Everyone</a>{% endif %}</h3>
   <table>
-    <thead><tr><th>সময়</th><th>কে</th><th>কাজ</th><th>বিবরণ</th></tr></thead>
+    <thead><tr><th>Time</th><th>ke</th><th>Activity</th><th>Details</th></tr></thead>
     <tbody>
     {% for d in detail %}
       <tr><td>{{ d.time }}</td><td>{{ d.user }}</td><td>{{ d.action }}</td><td>{{ d.note }}</td></tr>
     {% else %}
-      <tr><td colspan="4" class="muted">কোনো কাজ নেই।</td></tr>
+      <tr><td colspan="4" class="muted">kono Activity None.</td></tr>
     {% endfor %}
     </tbody>
   </table>

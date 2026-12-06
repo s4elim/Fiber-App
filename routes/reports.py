@@ -11,21 +11,21 @@ from utils import local_today, utc_bounds
 bp = Blueprint("reports", __name__, url_prefix="/reports")
 
 COLUMNS = [
-    ("নতুন TJ/OLT", {"add_tj", "add_olt"}),
-    ("কাস্টমার পয়েন্ট", {"add_customer"}),
-    ("কানেকশন", {"connect_customer"}),
-    ("ক্যাবল", {"add_link"}),
-    ("জোড়া", {"splice"}),
-    ("কাটা/ড্যামেজ", {"core_cut", "core_damaged"}),
+    ("New TJ/OLT", {"add_tj", "add_olt"}),
+    ("Customer point", {"add_customer"}),
+    ("Connection", {"connect_customer"}),
+    ("Cable", {"add_link"}),
+    ("Splice", {"splice"}),
+    ("Cut/Damaged", {"core_cut", "core_damaged"}),
 ]
 
 LABELS = {
-    "add_tj": "TJ যোগ", "add_olt": "OLT যোগ", "add_customer": "কাস্টমার পয়েন্ট যোগ",
-    "add_link": "ক্যাবল যোগ", "splice": "কোর জোড়া", "unsplice": "জোড়া খোলা",
-    "connect_customer": "কাস্টমার কানেকশন", "update_customer": "কানেকশন তথ্য বদল",
-    "move_node": "লোকেশন বদল", "delete_node": "পয়েন্ট মোছা", "delete_link": "ক্যাবল মোছা",
-    "core_cut": "কোর কাটা", "core_damaged": "কোর ড্যামেজ", "core_free": "কোর ঠিক করা",
-    "export_kml": "KML ডাউনলোড",
+    "add_tj": "Added TJ", "add_olt": "Added OLT", "add_customer": "Added customer point",
+    "add_link": "Added cable", "splice": "Core splice", "unsplice": "Removed splice",
+    "connect_customer": "Customer connection", "update_customer": "Changed connection information",
+    "move_node": "Moved location", "delete_node": "Deleted point", "delete_link": "Deleted cable",
+    "core_cut": "Marked core cut", "core_damaged": "Marked core damaged", "core_free": "Resolved core",
+    "export_kml": "Downloaded KML",
 }
 
 
@@ -79,7 +79,7 @@ def report():
     for u in users:
         mine = [l for l in logs if l.user_id == u.id]
         acts = Counter(l.action for l in mine)
-        rows.append(dict(user=u, team=team_names.get(u.team_id, "টিম নেই"),
+        rows.append(dict(user=u, team=team_names.get(u.team_id, "Team None"),
                          cells=[sum(acts[a] for a in s) for _, s in COLUMNS],
                          total=len(mine)))
 

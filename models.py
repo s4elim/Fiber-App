@@ -13,7 +13,7 @@ class User(UserMixin, db.Model):
     username = db.Column(db.String(40), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.String(20), nullable=False, default="technician")
-    team_id = db.Column(db.Integer)           # পরের ধাপে টিম টেবিলের সাথে যুক্ত হবে
+    team_id = db.Column(db.Integer)           # Connect to a Team table in a later step
     is_active_user = db.Column(db.Boolean, default=True)
 
     def set_password(self, password):
@@ -23,7 +23,7 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
     @property
-    def is_active(self):  # Flask-Login এই প্রপার্টি ব্যবহার করে
+    def is_active(self):  # Flask-Login ei prparti bjbhar kre
         return bool(self.is_active_user)
 
     @property
@@ -32,7 +32,7 @@ class User(UserMixin, db.Model):
 
 
 class Node(db.Model):
-    """ম্যাপের পয়েন্ট: TJ বক্স, কাস্টমার, OLT"""
+    """Map point: TJ box, Customer, or OLT"""
     id = db.Column(db.Integer, primary_key=True)
     type = db.Column(db.String(20), nullable=False)      # tj | customer | olt
     name = db.Column(db.String(80), nullable=False)
@@ -50,9 +50,9 @@ class Node(db.Model):
 
 
 class FiberLink(db.Model):
-    """দুই নোডের মাঝের ফাইবার ক্যাবল (ধাপ ২-এ ব্যবহার হবে)"""
+    """Fiber cable between two nodes."""
     id = db.Column(db.Integer, primary_key=True)
-    fiber_code = db.Column(db.String(20), nullable=False)   # শুধু ডিজিট
+    fiber_code = db.Column(db.String(20), nullable=False)   # Digits only
     from_node = db.Column(db.Integer, db.ForeignKey("node.id"), nullable=False)
     to_node = db.Column(db.Integer, db.ForeignKey("node.id"), nullable=False)
     core_count = db.Column(db.Integer, nullable=False)
@@ -61,7 +61,7 @@ class FiberLink(db.Model):
 
 
 class CoreAllocation(db.Model):
-    """ক্যাবলের প্রতিটি কোরের অবস্থা ও জোড়ার তথ্য (ধাপ ২-এ ব্যবহার হবে)"""
+    """Core status and splice information for a cable."""
     id = db.Column(db.Integer, primary_key=True)
     link_id = db.Column(db.Integer, db.ForeignKey("fiber_link.id"), nullable=False)
     core_no = db.Column(db.Integer, nullable=False)
@@ -87,7 +87,7 @@ class ActivityLog(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class Splice(db.Model):
-    """একটি TJ-তে কোরের জোড়া: কোর↔কোর, কোর→স্প্লিটার ইনপুট (কাস্টমার ধাপ ৩-এ)"""
+    """Core splice at a TJ: Core↔Core or Core→Splitter Input."""
     id = db.Column(db.Integer, primary_key=True)
     node_id = db.Column(db.Integer, db.ForeignKey("node.id"), nullable=False)
     link_a = db.Column(db.Integer, db.ForeignKey("fiber_link.id"), nullable=False)
@@ -95,20 +95,20 @@ class Splice(db.Model):
     link_b = db.Column(db.Integer, db.ForeignKey("fiber_link.id"))
     core_b = db.Column(db.Integer)
     to_splitter = db.Column(db.Boolean, default=False)
-    customer_id = db.Column(db.Integer, db.ForeignKey("node.id"))   # ধাপ ৩-এ ব্যবহার হবে
+    customer_id = db.Column(db.Integer, db.ForeignKey("node.id"))   # dhap 3-e bjbhar hbe
     onu_id = db.Column(db.String(40))
     patch_cord = db.Column(db.String(40))
     created_by = db.Column(db.Integer, db.ForeignKey("user.id"))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     splitter_out = db.Column(db.Integer)
-    splitter_id = db.Column(db.Integer, db.ForeignKey("splitter.id"))   # কোন স্প্লিটারের ইনপুট
+    splitter_id = db.Column(db.Integer, db.ForeignKey("splitter.id"))   # kon Splitterer Input
 
 class Team(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(60), unique=True, nullable=False)
 
 class Splitter(db.Model):
-    """একটি TJ-র ভেতরের স্প্লিটার (একটি TJ-তে একাধিক থাকতে পারে)"""
+    """ekti TJ-r bhetrer Splitter (ekti TJ-te ekadhik thakte pare)"""
     id = db.Column(db.Integer, primary_key=True)
     node_id = db.Column(db.Integer, db.ForeignKey("node.id"), nullable=False)
     ratio = db.Column(db.String(10), nullable=False)       # 1:4 ... 1:64
@@ -116,7 +116,7 @@ class Splitter(db.Model):
 
 
 class SplitterPort(db.Model):
-    """স্প্লিটারের আউটপুট পোর্ট কোথায় গেছে: ডাউনলিংক ক্যাবলের কোর, বা সরাসরি কাস্টমার"""
+    """Where a splitter output port goes: downlink cable core or direct customer."""
     id = db.Column(db.Integer, primary_key=True)
     splitter_id = db.Column(db.Integer, db.ForeignKey("splitter.id"), nullable=False)
     port_no = db.Column(db.Integer, nullable=False)
@@ -129,13 +129,13 @@ class SplitterPort(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class Setting(db.Model):
-    """কোম্পানির সেটিংস: নাম, লোগো, রং"""
+    """Company settings: name, logo, and color."""
     key = db.Column(db.String(40), primary_key=True)
     value = db.Column(db.Text)
     
 class Notification(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)   # যে পাবে
+    user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)   # je pabe
     message = db.Column(db.String(300), nullable=False)
     link = db.Column(db.String(200))
     is_read = db.Column(db.Boolean, default=False)

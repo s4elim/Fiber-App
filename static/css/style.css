@@ -1,4 +1,4 @@
-/* ============ মূল ============ */
+/* ============ mul ============ */
 :root {
   --ink: #0f1b2d;
   --muted: #5b6b7f;
@@ -16,7 +16,7 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Segoe UI", "Segoe UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
@@ -25,7 +25,7 @@ a { color: var(--brand); }
 .muted, .sub { color: var(--muted); }
 .sub { font-size: .88rem; }
 
-/* ============ উপরের বার ও মেনু ============ */
+/* ============ uprer bar o menu ============ */
 .topbar {
   position: relative; z-index: 1300; min-height: 56px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -40,13 +40,13 @@ a { color: var(--brand); }
 .menu-btn { display: none; min-height: 40px; padding: 0 12px; background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .45); }
 .menu-btn:hover { background: rgba(255, 255, 255, .12); }
 
-/* ============ বার্তা ============ */
+/* ============ barta ============ */
 .flashes { padding: 10px 14px 0; }
 .flash { padding: 10px 12px; border-radius: 10px; margin-bottom: 6px; background: var(--surface); border-left: 5px solid var(--muted); box-shadow: var(--shadow); }
 .flash.error { border-color: var(--danger); }
 .flash.ok { border-color: var(--brand); }
 
-/* ============ কার্ড, ফর্ম, বাটন ============ */
+/* ============ kard, phrm, batn ============ */
 .card { max-width: 920px; margin: 16px auto; padding: 20px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .card.narrow { max-width: 420px; }
 .card h1 { margin: 0 0 6px; font-size: 1.4rem; }
@@ -75,14 +75,14 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px; white-space: nowrap; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; font-size: .88rem; }
 
-/* ============ লগইন পেজ ============ */
+/* ============ Login pej ============ */
 body.auth {
   display: flex; align-items: center; justify-content: center; min-height: 100%; padding: 20px;
   background: linear-gradient(160deg, #075e5b, #0a7c78 55%, #2aa6a0);
 }
 body.auth .card.narrow { width: 100%; margin: 0; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
 
-/* ============ ম্যাপ পেজ ============ */
+/* ============ Map pej ============ */
 body.mappage { display: flex; flex-direction: column; height: 100%; }
 body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 #map { flex: 1; min-height: 0; }
@@ -107,20 +107,20 @@ body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 #qres button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
 #qres .pad { padding: 10px 12px; }
 
-/* মার্কার */
+/* markar */
 .pin { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; color: #fff; font-size: 11px; font-weight: 700; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
 .pin.tj { background: var(--brand); border-radius: 7px; }
 .pin.customer { background: #e07a1f; }
 .pin.olt { background: #6b4bc2; border-radius: 7px; }
 
-/* পপআপ ফর্ম */
+/* ppap phrm */
 .pform label { margin: 6px 0; color: #33424f; }
 .pform .row2 { display: flex; gap: 8px; }
 .pinfo h3 { margin: 0 0 4px; font-size: 1.1rem; color: var(--ink); }
 .pinfo p { margin: 2px 0; font-size: .92rem; color: var(--muted); }
 .pinfo button { margin-top: 8px; }
 
-/* ============ নিচ থেকে ওঠা প্যানেল (মোবাইল) / ডানের প্যানেল (বড় স্ক্রিন) ============ */
+/* ============ nich theke otha pjanel (mobail) / daner pjanel (bd skrin) ============ */
 #panel {
   position: absolute; z-index: 1050; left: 0; right: 0; bottom: 0; max-height: 55vh; overflow-y: auto;
   padding: 0 14px calc(20px + env(safe-area-inset-bottom, 0px));
@@ -138,13 +138,13 @@ body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 .pill { display: inline-block; padding: 1px 9px; margin-left: 6px; font-size: .75rem; font-weight: 600; color: var(--brand-dark); background: var(--brand-soft); border-radius: 999px; vertical-align: middle; }
 .sec { margin: 18px 0 6px; font-size: 1rem; color: var(--brand-dark); }
 
-/* ক্যাবল ও স্প্লিটার কার্ড */
+/* Cable o Splitter kard */
 .fiber { margin: 10px 0; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .fiber.spl { background: #f8fbfb; }
 .fiber-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .gt { margin: 14px 0 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
 
-/* ফ্রি কোর / পোর্ট: রঙিন গোল + নিচে রঙের নাম */
+/* Free core / port: colored circle and color name below */
 .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
 .core { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 6px 2px; background: transparent; border: 2px solid transparent; border-radius: 10px; }
 .core:hover { background: #f1f5f8; }
@@ -153,7 +153,7 @@ body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 .core small { font-size: .72rem; color: var(--muted); }
 .core.sel { background: #fff8e1; border-color: #f2b400; }
 
-/* ব্যবহৃত / সমস্যা তালিকা */
+/* Used / smsja talika */
 .row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 .row .txt { flex: 1; min-width: 0; font-size: .95rem; }
 .dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .3); }
@@ -161,7 +161,7 @@ body.mappage .flashes { position: absolute; z-index: 1100; left: 0; right: 0; }
 .chip { display: inline-block; width: 14px; height: 14px; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .3); border-radius: 50%; }
 .del-spl { margin-top: 12px; }
 
-/* কোর বাছলে যে বক্স আসে */
+/* Box shown when a core is selected */
 .act { margin: 12px 0; padding: 12px; background: var(--brand-soft); border: 1px solid #bfe3e1; border-radius: var(--radius); }
 .act-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .act button { width: 100%; margin-top: 8px; }
@@ -176,14 +176,14 @@ details.opt .body { padding: 0 12px 12px; }
 .inline-form label { flex: 1; margin: 6px 0 0; }
 .two { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 
-/* ============ বড় স্ক্রিন ============ */
+/* ============ bd skrin ============ */
 @media (min-width: 760px) {
   #panel { left: auto; top: 56px; bottom: 0; width: 390px; max-height: none; border-radius: 0; box-shadow: -4px 0 18px rgba(15, 27, 45, .18); }
   #panel.tall { max-height: none; }
   .grab::before, .expand-btn { display: none; }
 }
 
-/* ============ মোবাইল ============ */
+/* ============ mobail ============ */
 @media (max-width: 759px) {
   .menu-btn { display: inline-flex; align-items: center; }
   .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 6px 10px 12px; background: var(--brand-dark); box-shadow: var(--shadow); }
@@ -194,7 +194,7 @@ details.opt .body { padding: 0 12px 12px; }
   #searchbox { left: 12px; }
 }
 
-/* ============ কোম্পানির ব্র্যান্ড ============ */
+/* ============ kompanir brjand ============ */
 body.auth { background: linear-gradient(160deg, var(--brand-dark), var(--brand)); }
 .brand.has-logo::before { display: none; }
 .logo { height: 34px; width: auto; max-width: 120px; padding: 3px; object-fit: contain; background: #fff; border-radius: 8px; }
@@ -202,15 +202,15 @@ body.auth { background: linear-gradient(160deg, var(--brand-dark), var(--brand))
 .logo-prev { display: block; max-height: 64px; margin: 8px 0; }
 input[type=color] { height: 46px; padding: 4px; }
 
-/* ============ নোটিফিকেশন ============ */
+/* ============ Notifications ============ */
 .badge { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; font-size: .75rem; font-weight: 700; line-height: 20px; text-align: center; color: #fff; background: #e53935; border-radius: 999px; }
 .badge[hidden] { display: none; }
 .nrow { padding: 12px; border-bottom: 1px solid var(--line); }
 .nrow.new { background: var(--brand-soft); border-radius: 8px; }
 
-/* ============ ধাপ ৬: হেডার, শিট, লং প্রেস, ছোট সার্কেল ============ */
+/* ============ dhap 6: hedar, shit, lng pres, chhot sarkel ============ */
 
-/* ---- হেডার ---- */
+/* ---- hedar ---- */
 .tb-right { display: flex; align-items: center; gap: 6px; }
 .icon-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; font-size: 1.2rem; color: #fff; text-decoration: none; border-radius: 10px; }
 .icon-btn:hover { background: rgba(255, 255, 255, .14); }
@@ -230,7 +230,7 @@ input[type=color] { height: 46px; padding: 4px; }
 .dd-cap { padding: 8px 12px 2px; font-size: .72rem; font-weight: 600; color: var(--muted); }
 @media (max-width: 759px) { .uname, .caret { display: none; } .user-btn { padding: 0 4px; } }
 
-/* ---- নিচ থেকে ওঠা শিট ও সাব শিট ---- */
+/* ---- nich theke otha shit o sab shit ---- */
 #sheet, #sub {
   position: absolute; z-index: 1100; left: 0; right: 0; bottom: 0; max-height: 70vh; overflow-y: auto;
   padding: 0 14px calc(18px + env(safe-area-inset-bottom, 0px));
@@ -251,14 +251,14 @@ button.full { width: 100%; margin-top: 8px; }
 .pin.new { color: #000; background: #f2b400; animation: pulse 1.2s infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(242, 180, 0, .65); } 100% { box-shadow: 0 0 0 16px rgba(242, 180, 0, 0); } }
 
-/* ---- লং প্রেসের রিং ---- */
+/* ---- lng preser ring ---- */
 #map { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .holdring { position: absolute; z-index: 900; width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 3px solid var(--brand); border-radius: 50%; opacity: .9; transform: scale(1.5); pointer-events: none; }
 .holdring[hidden] { display: none; }
 .holdring.go { animation: holdgrow .45s ease-out forwards; }
 @keyframes holdgrow { to { transform: scale(.5); opacity: .4; } }
 
-/* ---- ক্যাবল / স্প্লিটার: নাম দেখায়, ট্যাপ করলে খোলে ---- */
+/* ---- Cable / Splitter: Name dekhaj, tjap krle khole ---- */
 .cab { margin: 8px 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
 .cab.spl { background: #f8fbfb; }
 .cab-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 54px; padding: 8px 12px; text-align: left; background: transparent; border: 0; border-radius: 12px; }
@@ -279,24 +279,24 @@ button.full { width: 100%; margin-top: 8px; }
 .cd.bad::after { content: "!"; }
 .cd.sel { outline: 3px solid #f2b400; outline-offset: 2px; }
 
-/* ============ ধাপ ৭ ============ */
+/* ============ dhap 7 ============ */
 
-/* ডেক্সটপ পপআপ */
+/* dekstp ppap */
 .sheetpop .leaflet-popup-content-wrapper { border-radius: 14px; }
 .sheetpop .leaflet-popup-content { margin: 12px 14px; }
 .pop-t { margin: 0 16px 8px 0; font-size: 1.05rem; }
 .pop .primary, .pop .full { margin-top: 8px; }
 
-/* ডেক্সটপে সাব শিট: ক্লিকের পাশে, প্যানেলের বাঁয়ে */
+/* dekstpe sab shit: kliker pashe, pjaneler baje */
 @media (min-width: 760px) {
   #sub { position: fixed; left: auto; right: 402px; bottom: auto; top: 80px; width: 340px; border-radius: 14px; }
 }
 
-/* জুম সতর্কতা */
+/* jum strkta */
 #zoomhint { position: absolute; z-index: 1000; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: 90%; padding: 8px 16px; font-size: .9rem; color: #fff; text-align: center; background: rgba(15, 27, 45, .85); border-radius: 999px; }
 #zoomhint[hidden] { display: none; }
 
-/* রঙিন বাছাইয়ের সার্কেল */
+/* Color-selection circles */
 .cd.pk { cursor: pointer; }
 .cd.pk:disabled { cursor: not-allowed; }
 .cd.r2 { box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .92), inset 0 0 0 4px rgba(0, 0, 0, .35); }

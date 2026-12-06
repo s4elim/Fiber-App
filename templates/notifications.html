@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}নোটিফিকেশন{% endblock %}
+{% block title %}Notifications{% endblock %}
 {% block content %}
 <main class="card">
-  <h1>নোটিফিকেশন</h1>
+  <h1>Notifications</h1>
   {% if not rows %}
-    <p class="muted">এখনো কোনো নোটিফিকেশন নেই। কেউ KML ডাউনলোড করলে এখানে দেখা যাবে।</p>
+    <p class="muted">ekhno kono Notifications None. Notifications will appear here when someone downloads a KML file.</p>
   {% endif %}
   {% for r in rows %}
     <div class="nrow{{ ' new' if r.new }}">
-      <div>{{ r.message }}{% if r.new %}<span class="pill">নতুন</span>{% endif %}</div>
+      <div>{{ r.message }}{% if r.new %}<span class="pill">New</span>{% endif %}</div>
       <div class="sub">{{ r.time }}</div>
     </div>
   {% endfor %}

@@ -15,7 +15,7 @@ def first_splitter(node_id):
     return r[0] if r else None
 
 
-# ১) TJ-র আগের স্প্লিটার -> Splitter টেবিল
+# 1) TJ-r ager Splitter -> Splitter tebil
 for nid, ratio in con.execute(
         "SELECT id, splitter FROM node WHERE type='tj' AND splitter IS NOT NULL "
         "AND splitter != 'none'").fetchall():
@@ -23,14 +23,14 @@ for nid, ratio in con.execute(
         con.execute("INSERT INTO splitter(node_id, ratio, label) VALUES (?,?,'S1')",
                     (nid, ratio))
 
-# ২) স্প্লিটার ইনপুটের জোড়ায় splitter_id বসানো
+# 2) Add splitter_id to splitter input splices
 for sid, nid in con.execute(
         "SELECT id, node_id FROM splice WHERE to_splitter=1 AND splitter_id IS NULL").fetchall():
     sp = first_splitter(nid)
     if sp:
         con.execute("UPDATE splice SET splitter_id=? WHERE id=?", (sp, sid))
 
-# ৩) ধাপ ৪-এর স্প্লিটার-পোর্টের কাস্টমার -> splitter_port (কোর আবার ফ্রি হবে)
+# 3) Move step 4 splitter-port customers to splitter_port and free the cores
 for (rid, nid, cust, onu, patch, port, by) in con.execute(
         "SELECT id,node_id,customer_id,onu_id,patch_cord,splitter_out,created_by "
         "FROM splice WHERE customer_id IS NOT NULL AND splitter_out IS NOT NULL").fetchall():
@@ -43,4 +43,4 @@ for (rid, nid, cust, onu, patch, port, by) in con.execute(
 
 con.commit()
 con.close()
-print("মাইগ্রেশন শেষ")
+print("maigreshn End")

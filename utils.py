@@ -2,7 +2,7 @@ import math
 from datetime import datetime, time, timedelta
 
 
-# TIA-598 স্ট্যান্ডার্ড ১২ কালার
+# TIA-598 stjandard 12 kalar
 FIBER_COLORS = ["Blue", "Orange", "Green", "Brown", "Slate", "White",
                 "Red", "Black", "Yellow", "Violet", "Rose", "Aqua"]
 
@@ -44,13 +44,13 @@ def today_start_utc(offset_hours):
 
 
 def utc_bounds(start, end, offset_hours):
-    """স্থানীয় তারিখ-সীমাকে UTC সময়ে রূপান্তর (end সহ)"""
+    """sthanij tarikh-simake UTC Timee rupantr (end sh)"""
     s = datetime.combine(start, time.min) - timedelta(hours=offset_hours)
     e = datetime.combine(end + timedelta(days=1), time.min) - timedelta(hours=offset_hours)
     return s, e
 
 def meters(lat1, lng1, lat2, lng2):
-    """দুই পয়েন্টের দূরত্ব (মিটার)"""
+    """Calculate distance between two points in meters."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp, dl = p2 - p1, math.radians(lng2 - lng1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2

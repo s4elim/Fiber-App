@@ -19,7 +19,7 @@ def page():
     rows = [dict(message=n.message, new=not n.is_read,
                  time=(n.created_at + shift).strftime("%Y-%m-%d %H:%M"))
             for n in items]
-    for n in items:          # খোলার পর সব পড়া হয়ে গেছে ধরা হবে
+    for n in items:          # Mark all items as read after opening the page
         n.is_read = True
     db.session.commit()
     return render_template("notifications.html", rows=rows)

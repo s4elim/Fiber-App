@@ -21,14 +21,14 @@ def log(action, node_id=None, link_id=None, note=None):
 
 
 def splice_at(node_id, link_id, core_no):
-    """এই TJ-তে এই কোরের জোড়া থাকলে সেটি দেয়"""
+    """Return the splice for a core at this TJ."""
     return Splice.query.filter(
         Splice.node_id == node_id,
         or_(and_(Splice.link_a == link_id, Splice.core_a == core_no),
             and_(Splice.link_b == link_id, Splice.core_b == core_no))).first()
 
 def core_use(node_id, link_id, core_no):
-    """এই TJ-তে কোরটি কোথাও ব্যবহৃত হলে সেটি দেয় (জোড়া বা স্প্লিটার পোর্ট)"""
+    """Return whether a core is used at this TJ."""
     s = splice_at(node_id, link_id, core_no)
     if s:
         return s
@@ -37,7 +37,7 @@ def core_use(node_id, link_id, core_no):
             .filter(Splitter.node_id == node_id, SplitterPort.link_id == link_id,
                     SplitterPort.core_no == core_no).first())
 
-# ---------- নতুন ক্যাবল (হোপ) ----------
+# ---------- New Cable (hop) ----------
 @bp.post("/api/links")
 @login_required
 def add_link():
@@ -47,14 +47,14 @@ def add_link():
         count = int(d.get("core_count", 12))
         a, b = int(d.get("from_node")), int(d.get("to_node"))
     except (TypeError, ValueError):
-        return err("তথ্য সঠিক নয়")
+        return err("Invalid information")
 
     if not code.isdigit():
-        return err("ফাইবার কোড শুধু ডিজিট হবে (যেমন 123456)")
+        return err("Fiber code must contain digits only (for example 123456)")
     if count not in CORE_COUNTS:
-        return err("কোর সংখ্যা সঠিক নয়")
+        return err("Invalid core count")
     if a == b or not db.session.get(Node, a) or not db.session.get(Node, b):
-        return err("দুটি আলাদা পয়েন্ট বাছাই করুন")
+        return err("Select two different points")
 
     link = FiberLink(fiber_code=code, from_node=a, to_node=b,
                      core_count=count, created_by=current_user.id)
@@ -63,7 +63,7 @@ def add_link():
     for n in range(1, count + 1):
         db.session.add(CoreAllocation(link_id=link.id, core_no=n,
                                       color=color_of(n), tube=tube_of(n)))
-    log("add_link", a, link.id, f"{code} ({count} কোর)")
+    log("add_link", a, link.id, f"{code} ({count} Core)")
     db.session.commit()
     return jsonify(id=link.id), 201
 
@@ -74,7 +74,7 @@ def list_links():
     try:
         s, w, n, e = [float(x) for x in request.args.get("bbox", "").split(",")]
     except ValueError:
-        return err("bbox দিন")
+        return err("Provide bbox")
     A, B = aliased(Node), aliased(Node)
     rows = (db.session.query(FiberLink, A, B)
             .join(A, A.id == FiberLink.from_node)
@@ -91,10 +91,10 @@ def list_links():
 @login_required
 def delete_link(link_id):
     if not current_user.is_admin:
-        return err("শুধু অ্যাডমিন মুছতে পারবেন", 403)
+        return err("Only administrators can delete", 403)
     link = db.session.get(FiberLink, link_id)
     if not link:
-        return err("ক্যাবল পাওয়া যায়নি", 404)
+        return err("Cable not found", 404)
     Splice.query.filter(or_(Splice.link_a == link_id, Splice.link_b == link_id)
                         ).delete(synchronize_session=False)
     SplitterPort.query.filter_by(link_id=link_id).delete(synchronize_session=False)
@@ -105,13 +105,13 @@ def delete_link(link_id):
     return jsonify(ok=True)
 
 
-# ---------- একটি TJ-র ফাইবার ও কোরের অবস্থা ----------
+# ---------- Fiber and core status for a TJ ----------
 @bp.get("/api/nodes/<int:node_id>/cores")
 @login_required
 def node_cores(node_id):
     node = db.session.get(Node, node_id)
     if not node:
-        return err("পয়েন্ট পাওয়া যায়নি", 404)
+        return err("Point not found", 404)
 
     links = FiberLink.query.filter(
         or_(FiberLink.from_node == node_id, FiberLink.to_node == node_id)
@@ -129,7 +129,7 @@ def node_cores(node_id):
     names = ({n.id: n.name for n in Node.query.filter(Node.id.in_(list(need)))}
              if need else {})
 
-    here = {}   # (link_id, core_no) -> Splice বা SplitterPort
+    here = {}   # (link_id, core_no) -> Splice ba SplitterPort
     for s in node_splices:
         here[(s.link_a, s.core_a)] = s
         if s.link_b:
@@ -202,7 +202,7 @@ def node_cores(node_id):
 
 
 
-# ---------- কোর জোড়া লাগানো ----------
+# ---------- Add core splice ----------
 @bp.post("/api/splice")
 @login_required
 def splice():
@@ -217,38 +217,38 @@ def splice():
         else:
             lb, cb = int(d["link_b"]), int(d["core_b"])
     except (KeyError, TypeError, ValueError):
-        return err("তথ্য সঠিক নয়")
+        return err("Invalid information")
 
     node = db.session.get(Node, node_id)
     if not node:
-        return err("পয়েন্ট পাওয়া যায়নি", 404)
+        return err("Point not found", 404)
 
     sides = [(la, ca)] if to_spl else [(la, ca), (lb, cb)]
     if len(set(sides)) < len(sides):
-        return err("একই কোর নিজের সাথে জোড়া যায় না")
+        return err("A core cannot be spliced to itself")
 
     for lid, cno in sides:
         link = db.session.get(FiberLink, lid)
         if not link or node_id not in (link.from_node, link.to_node):
-            return err("এই ক্যাবল এই পয়েন্টে নেই")
+            return err("This cable is not connected to this point")
         core = CoreAllocation.query.filter_by(link_id=lid, core_no=cno).first()
         if not core:
-            return err("কোর পাওয়া যায়নি")
+            return err("Core not found")
         if core.status != "free":
-            return err(f"কোর {cno} কাটা/ড্যামেজ অবস্থায় আছে")
+            return err(f"Core {cno} is marked cut or damaged")
         if core_use(node_id, lid, cno):
-            return err(f"কোর {cno} এই পয়েন্টে আগেই ব্যবহৃত")
+            return err(f"Core {cno} is already used at this point")
 
     if to_spl:
         sp = db.session.get(Splitter, sid)
         if not sp or sp.node_id != node_id:
-            return err("স্প্লিটার পাওয়া যায়নি")
+            return err("Splitter not found")
         if Splice.query.filter_by(splitter_id=sid, to_splitter=True).first():
-            return err("এই স্প্লিটারের ইনপুটে আগেই একটি কোর যুক্ত আছে")
+            return err("This splitter input is already connected")
 
     db.session.add(Splice(node_id=node_id, link_a=la, core_a=ca, link_b=lb, core_b=cb,
                           to_splitter=to_spl, splitter_id=sid, created_by=current_user.id))
-    log("splice", node_id, la, f"কোর {ca}" + (" → স্প্লিটার ইনপুট" if to_spl else f" ↔ কোর {cb}"))
+    log("splice", node_id, la, f"Core {ca}" + (" → Splitter Input" if to_spl else f" ↔ Core {cb}"))
     db.session.commit()
     return jsonify(ok=True), 201
 
@@ -258,14 +258,14 @@ def splice():
 def unsplice(splice_id):
     s = db.session.get(Splice, splice_id)
     if not s:
-        return err("জোড়া পাওয়া যায়নি", 404)
-    log("unsplice", s.node_id, s.link_a, f"কোর {s.core_a}")
+        return err("Splice not found", 404)
+    log("unsplice", s.node_id, s.link_a, f"Core {s.core_a}")
     db.session.delete(s)
     db.session.commit()
     return jsonify(ok=True)
 
 
-# ---------- কোর কাটা / ড্যামেজ / ঠিক ----------
+# ---------- Core cut, damaged, or resolved status ----------
 @bp.post("/api/core/status")
 @login_required
 def core_status():
@@ -273,35 +273,35 @@ def core_status():
     try:
         lid, cno = int(d["link_id"]), int(d["core_no"])
     except (KeyError, TypeError, ValueError):
-        return err("তথ্য সঠিক নয়")
+        return err("Invalid information")
     status = d.get("status")
     if status not in ("free", "cut", "damaged"):
-        return err("অবস্থা সঠিক নয়")
+        return err("Invalid status")
     c = CoreAllocation.query.filter_by(link_id=lid, core_no=cno).first()
     if not c:
-        return err("কোর পাওয়া যায়নি", 404)
+        return err("Core not found", 404)
     if status != "free" and SplitterPort.query.filter_by(link_id=lid, core_no=cno).first():
-        return err("কোরটি স্প্লিটার পোর্টে যুক্ত; আগে খুলুন")
+        return err("The core is connected to a splitter port; disconnect it first")
     if status != "free" and Splice.query.filter(or_(
             and_(Splice.link_a == lid, Splice.core_a == cno),
             and_(Splice.link_b == lid, Splice.core_b == cno))).first():
-        return err("কোরটি জোড়া আছে; আগে জোড়া খুলুন")
+        return err("The core is spliced; disconnect the splice first")
     c.status = status
-    log("core_" + status, None, lid, f"কোর {cno}")
+    log("core_" + status, None, lid, f"Core {cno}")
     db.session.commit()
     return jsonify(ok=True)
 
 
-# ---------- স্প্লিটার ----------
+# ---------- Splitter ----------
 @bp.post("/api/nodes/<int:node_id>/splitters")
 @login_required
 def add_splitter(node_id):
     node = db.session.get(Node, node_id)
     if not node or node.type != "tj":
-        return err("TJ পাওয়া যায়নি", 404)
+        return err("TJ not found", 404)
     ratio = str((request.get_json(silent=True) or {}).get("ratio", ""))
     if ratio not in SPLITTERS or ratio == "none":
-        return err("স্প্লিটারের ধরন সঠিক নয়")
+        return err("Invalid splitter type")
     labels = {s.label for s in Splitter.query.filter_by(node_id=node_id)}
     n = len(labels) + 1
     while f"S{n}" in labels:
@@ -319,10 +319,10 @@ def add_splitter(node_id):
 def delete_splitter(sid):
     sp = db.session.get(Splitter, sid)
     if not sp:
-        return err("স্প্লিটার পাওয়া যায়নি", 404)
+        return err("Splitter not found", 404)
     if (Splice.query.filter_by(splitter_id=sid).first()
             or SplitterPort.query.filter_by(splitter_id=sid).first()):
-        return err("স্প্লিটারে কানেকশন আছে; আগে খুলুন")
+        return err("The splitter has connections; disconnect them first")
     log("delete_splitter", sp.node_id, None, f"{sp.label} {sp.ratio}")
     db.session.delete(sp)
     db.session.commit()
@@ -332,32 +332,32 @@ def delete_splitter(sid):
 @bp.post("/api/splitters/<int:sid>/ports/<int:port>/link")
 @login_required
 def link_port(sid, port):
-    """স্প্লিটারের আউটপুট পোর্টকে ডাউনলিংক ক্যাবলের একটি কোরে যুক্ত করা"""
+    """Connect a splitter output port to a downlink cable core."""
     sp = db.session.get(Splitter, sid)
     if not sp:
-        return err("স্প্লিটার পাওয়া যায়নি", 404)
+        return err("Splitter not found", 404)
     if not 1 <= port <= splitter_ports(sp.ratio):
-        return err("পোর্ট নম্বর সঠিক নয়")
+        return err("Invalid port number")
     if SplitterPort.query.filter_by(splitter_id=sid, port_no=port).first():
-        return err("এই পোর্ট আগেই ব্যবহৃত")
+        return err("This port is already used")
     d = request.get_json(silent=True) or {}
     try:
         lid, cno = int(d["link_id"]), int(d["core_no"])
     except (KeyError, TypeError, ValueError):
-        return err("তথ্য সঠিক নয়")
+        return err("Invalid information")
     link = db.session.get(FiberLink, lid)
     if not link or sp.node_id not in (link.from_node, link.to_node):
-        return err("এই ক্যাবল এই TJ-তে নেই")
+        return err("This cable is not connected to this TJ")
     core = CoreAllocation.query.filter_by(link_id=lid, core_no=cno).first()
     if not core:
-        return err("কোর পাওয়া যায়নি")
+        return err("Core not found")
     if core.status != "free":
-        return err("কোরটি কাটা/ড্যামেজ অবস্থায় আছে")
+        return err("The core is marked cut or damaged")
     if core_use(sp.node_id, lid, cno):
-        return err("কোরটি এই TJ-তে আগেই ব্যবহৃত")
+        return err("The core is already used at this TJ")
     db.session.add(SplitterPort(splitter_id=sid, port_no=port, link_id=lid, core_no=cno,
                                 created_by=current_user.id))
-    log("splitter_port", sp.node_id, lid, f"{sp.label} পোর্ট {port} → কোর {cno}")
+    log("splitter_port", sp.node_id, lid, f"{sp.label} Port {port} → Core {cno}")
     db.session.commit()
     return jsonify(ok=True), 201
 
@@ -367,10 +367,10 @@ def link_port(sid, port):
 def unlink_port(pid):
     p = db.session.get(SplitterPort, pid)
     if not p:
-        return err("পোর্ট কানেকশন পাওয়া যায়নি", 404)
+        return err("Port connection not found", 404)
     sp = db.session.get(Splitter, p.splitter_id)
     log("unlink_port", sp.node_id if sp else None, p.link_id,
-        f"{sp.label if sp else ''} পোর্ট {p.port_no}")
+        f"{sp.label if sp else ''} Port {p.port_no}")
     db.session.delete(p)
     db.session.commit()
     return jsonify(ok=True)

@@ -16,7 +16,7 @@ def get_customer(cid):
 
 
 def find_conn(cid):
-    """কাস্টমারের কানেকশন: সরাসরি কোর (Splice) বা স্প্লিটার পোর্ট"""
+    """Customer connection: direct core (splice) or splitter port."""
     s = Splice.query.filter_by(customer_id=cid).first()
     return s or SplitterPort.query.filter_by(customer_id=cid).first()
 
@@ -32,7 +32,7 @@ def onu_taken(onu, skip=None):
 def customer_info(cid):
     cust = get_customer(cid)
     if not cust:
-        return err("কাস্টমার পাওয়া যায়নি", 404)
+        return err("Customer not found", 404)
     c = find_conn(cid)
     conn = None
     if isinstance(c, Splice):
@@ -59,18 +59,18 @@ def customer_info(cid):
 def connect(cid):
     cust = get_customer(cid)
     if not cust:
-        return err("কাস্টমার পাওয়া যায়নি", 404)
+        return err("Customer not found", 404)
     d = request.get_json(silent=True) or {}
     onu = str(d.get("onu_id", "")).strip()[:40]
     patch = str(d.get("patch_cord", "")).strip()[:40]
     mode = d.get("mode")
 
     if not onu:
-        return err("ONU ID দিন")
+        return err("ONU ID din")
     if find_conn(cid):
-        return err("এই কাস্টমারের কানেকশন আগেই আছে; আগে খুলুন")
+        return err("This customer is already connected; disconnect it first")
     if onu_taken(onu):
-        return err("এই ONU ID আগেই অন্য কাস্টমারে ব্যবহৃত")
+        return err("This ONU ID is already used by another customer")
 
     try:
         if mode == "port":
@@ -78,37 +78,37 @@ def connect(cid):
         else:
             tj_id, lid, cno = int(d["tj_id"]), int(d["link_id"]), int(d["core_no"])
     except (KeyError, TypeError, ValueError):
-        return err("তথ্য সঠিক নয়")
+        return err("Invalid information")
 
     if mode == "port":
         sp = db.session.get(Splitter, sid)
         if not sp:
-            return err("স্প্লিটার পাওয়া যায়নি")
+            return err("Splitter not found")
         if not 1 <= port <= splitter_ports(sp.ratio):
-            return err("পোর্ট নম্বর সঠিক নয়")
+            return err("Invalid port number")
         if SplitterPort.query.filter_by(splitter_id=sid, port_no=port).first():
-            return err("এই স্প্লিটার পোর্ট আগেই ব্যবহৃত")
+            return err("This splitter port is already used")
         db.session.add(SplitterPort(splitter_id=sid, port_no=port, customer_id=cid,
                                     onu_id=onu, patch_cord=patch or None,
                                     created_by=current_user.id))
         log("connect_customer", sp.node_id, None,
-            f"{cust.name} • ONU {onu} • {sp.label} পোর্ট {port}")
+            f"{cust.name} • ONU {onu} • {sp.label} Port {port}")
         db.session.commit()
         return jsonify(ok=True), 201
 
     tj = db.session.get(Node, tj_id)
     if not tj or tj.type != "tj":
-        return err("TJ বাছাই করুন")
+        return err("Select a TJ")
     link = db.session.get(FiberLink, lid)
     if not link or tj_id not in (link.from_node, link.to_node):
-        return err("এই ক্যাবল ওই TJ-তে নেই")
+        return err("This cable is not connected to that TJ")
     core = CoreAllocation.query.filter_by(link_id=lid, core_no=cno).first()
     if not core:
-        return err("কোর পাওয়া যায়নি")
+        return err("Core not found")
     if core.status != "free":
-        return err("কোরটি কাটা/ড্যামেজ অবস্থায় আছে")
+        return err("The core is marked cut or damaged")
     if core_use(tj_id, lid, cno):
-        return err("কোরটি এই TJ-তে আগেই ব্যবহৃত")
+        return err("The core is already used at this TJ")
 
     db.session.add(Splice(node_id=tj_id, link_a=lid, core_a=cno, customer_id=cid,
                           onu_id=onu, patch_cord=patch or None,
@@ -123,14 +123,14 @@ def connect(cid):
 def update_connection(cid):
     c = find_conn(cid)
     if not c:
-        return err("কানেকশন পাওয়া যায়নি", 404)
+        return err("Connection not found", 404)
     d = request.get_json(silent=True) or {}
     onu = str(d.get("onu_id", "")).strip()[:40]
     patch = str(d.get("patch_cord", "")).strip()[:40]
     if not onu:
-        return err("ONU ID দিন")
+        return err("Enter ONU ID")
     if onu_taken(onu, skip=c):
-        return err("এই ONU ID আগেই অন্য কাস্টমারে ব্যবহৃত")
+        return err("This ONU ID is already used by another customer")
     c.onu_id, c.patch_cord = onu, patch or None
     if isinstance(c, Splice):
         nid = c.node_id
@@ -148,7 +148,7 @@ def drops():
     try:
         s, w, n, e = [float(x) for x in request.args.get("bbox", "").split(",")]
     except ValueError:
-        return err("bbox দিন")
+        return err("Provide bbox")
     custs = {c.id: c for c in Node.query.filter(
         Node.type == "customer", Node.lat >= s, Node.lat <= n,
         Node.lng >= w, Node.lng <= e).limit(3000)}
@@ -177,10 +177,10 @@ def drops():
 def trace(cid):
     cust = get_customer(cid)
     if not cust:
-        return err("কাস্টমার পাওয়া যায়নি", 404)
+        return err("Customer not found", 404)
     c = find_conn(cid)
     if not c:
-        return err("এই কাস্টমারের কানেকশন নেই", 404)
+        return err("This customer has no connection", 404)
 
     cache = {}
 

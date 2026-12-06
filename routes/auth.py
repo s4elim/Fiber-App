@@ -20,7 +20,7 @@ def login():
             if not nxt.startswith("/") or nxt.startswith("//"):
                 nxt = url_for("nodes.map_page")
             return redirect(nxt)
-        flash("ইউজারনেম বা পাসওয়ার্ড ভুল।", "error")
+        flash("Username ba Password bhul.", "error")
     return render_template("login.html")
 
 
@@ -38,12 +38,12 @@ def change_password():
         old = request.form.get("old", "")
         new = request.form.get("new", "")
         if not current_user.check_password(old):
-            flash("পুরনো পাসওয়ার্ড ভুল।", "error")
+            flash("purno Password bhul.", "error")
         elif len(new) < 6:
-            flash("নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।", "error")
+            flash("New Password must contain at least 6 characters.", "error")
         else:
             current_user.set_password(new)
             db.session.commit()
-            flash("পাসওয়ার্ড বদলানো হয়েছে।", "ok")
+            flash("Password changed.", "ok")
             return redirect(url_for("nodes.map_page"))
     return render_template("password.html")

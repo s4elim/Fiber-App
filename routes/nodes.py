@@ -39,20 +39,20 @@ def map_page():
     )
 
 
-# ---------- স্ক্রিনের অংশের পয়েন্ট ----------
+# ---------- Screen-area points ----------
 @bp.get("/api/nodes")
 @login_required
 def list_nodes():
     box = parse_bbox()
     if not box:
-        return jsonify(error="bbox দিন"), 400
+        return jsonify(error="Provide bbox"), 400
     s, w, n, e = box
     rows = (Node.query.filter(Node.lat >= s, Node.lat <= n, Node.lng >= w, Node.lng <= e)
             .limit(MAX_NODES + 1).all())
     return jsonify(nodes=with_splitters(rows[:MAX_NODES]), truncated=len(rows) > MAX_NODES)
 
 
-# ---------- শুরুতে কোথায় যাবে ----------
+# ---------- Get map extent ----------
 @bp.get("/api/extent")
 @login_required
 def extent():
@@ -66,13 +66,13 @@ def extent():
                    last=dict(lat=last.lat, lng=last.lng))
 
 
-# ---------- কাছের পয়েন্ট (পরের TJ বাছা, কাস্টমারের কাছের TJ) ----------
+# ---------- Nearby points ----------
 @bp.get("/api/nodes/near")
 @login_required
 def near_nodes():
     base = db.session.get(Node, request.args.get("node", type=int) or 0)
     if not base:
-        return jsonify(error="পয়েন্ট পাওয়া যায়নি"), 404
+        return jsonify(error="Point not found"), 404
     types = [t for t in request.args.get("types", "tj,olt").split(",")
              if t in ("tj", "olt", "customer")]
     q = request.args.get("q", "").strip()
@@ -94,7 +94,7 @@ def near_nodes():
 def get_node(node_id):
     node = db.session.get(Node, node_id)
     if not node:
-        return jsonify(error="পয়েন্ট পাওয়া যায়নি"), 404
+        return jsonify(error="Point not found"), 404
     return jsonify(with_splitters([node])[0])
 
 
@@ -106,13 +106,13 @@ def add_node():
     name = str(d.get("name", "")).strip()
 
     if ntype not in ("tj", "customer", "olt"):
-        return jsonify(error="নোডের ধরন সঠিক নয়"), 400
+        return jsonify(error="Invalid node type"), 400
     if not name:
-        return jsonify(error="নাম / ID দিন"), 400
+        return jsonify(error="Enter name / ID"), 400
     try:
         lat, lng = float(d["lat"]), float(d["lng"])
     except (KeyError, TypeError, ValueError):
-        return jsonify(error="লোকেশন সঠিক নয়"), 400
+        return jsonify(error="Invalid location"), 400
 
     node = Node(type=ntype, name=name, lat=lat, lng=lng, created_by=current_user.id)
 
@@ -120,7 +120,7 @@ def add_node():
         tj_type = str(d.get("tj_type", "4"))
         splitter = str(d.get("splitter", "none"))
         if tj_type not in TJ_TYPES or splitter not in SPLITTERS:
-            return jsonify(error="TJ বা স্প্লিটারের মান সঠিক নয়"), 400
+            return jsonify(error="Invalid TJ or splitter value"), 400
         node.tj_type, node.splitter = tj_type, splitter
 
     db.session.add(node)
@@ -141,11 +141,11 @@ def move_node(node_id):
     node = db.session.get(Node, node_id)
     d = request.get_json(silent=True) or {}
     if not node:
-        return jsonify(error="নোড পাওয়া যায়নি"), 404
+        return jsonify(error="Node not found"), 404
     try:
         node.lat, node.lng = float(d["lat"]), float(d["lng"])
     except (KeyError, TypeError, ValueError):
-        return jsonify(error="লোকেশন সঠিক নয়"), 400
+        return jsonify(error="Invalid location"), 400
     db.session.add(ActivityLog(user_id=current_user.id, action="move_node",
                                node_id=node.id, note=node.name))
     db.session.commit()
@@ -156,17 +156,17 @@ def move_node(node_id):
 @login_required
 def delete_node(node_id):
     if not current_user.is_admin:
-        return jsonify(error="শুধু অ্যাডমিন মুছতে পারবেন"), 403
+        return jsonify(error="Only administrators can delete"), 403
     node = db.session.get(Node, node_id)
     if not node:
-        return jsonify(error="নোড পাওয়া যায়নি"), 404
+        return jsonify(error="Node not found"), 404
     if (FiberLink.query.filter(or_(FiberLink.from_node == node_id,
                                    FiberLink.to_node == node_id)).first()
             or Splice.query.filter_by(node_id=node_id).first()):
-        return jsonify(error="এই পয়েন্টে ক্যাবল/জোড়া আছে; আগে সেগুলো মুছুন"), 400
+        return jsonify(error="Cables or splices exist at this point; remove them first"), 400
     sp_ids = [s.id for s in Splitter.query.filter_by(node_id=node_id)]
     if sp_ids and SplitterPort.query.filter(SplitterPort.splitter_id.in_(sp_ids)).first():
-        return jsonify(error="স্প্লিটারের পোর্টে কানেকশন আছে; আগে খুলুন"), 400
+        return jsonify(error="A splitter port is connected; disconnect it first"), 400
     if sp_ids:
         Splitter.query.filter(Splitter.id.in_(sp_ids)).delete(synchronize_session=False)
     if node.type == "customer":

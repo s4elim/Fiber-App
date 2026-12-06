@@ -19,4 +19,4 @@ for sql in [
     con.execute(sql)
 con.commit()
 con.close()
-print("ইনডেক্স তৈরি হয়েছে")
+print("Indexes created")

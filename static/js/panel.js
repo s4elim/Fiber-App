@@ -1,4 +1,4 @@
-/* ক্যাবল লাইন + TJ প্যানেল */
+/* Cable lain + TJ pjanel */
 const COLOR_HEX = {
   Blue: '#1e63ff', Orange: '#ff8c1a', Green: '#1fa84f', Brown: '#8b5a2b',
   Slate: '#708090', White: '#f5f5f5', Red: '#e53935', Black: '#222222',
@@ -8,15 +8,15 @@ const DARK_COLORS = ['Blue', 'Green', 'Brown', 'Slate', 'Red', 'Black', 'Violet'
 const CORE_COUNTS = [1, 2, 4, 6, 12, 24];
 const SPLITTER_TYPES = ['1:2', '1:4', '1:8', '1:16', '1:32', '1:64'];
 const fg = color => DARK_COLORS.includes(color) ? '#fff' : '#000';
-const portName = (no, color) => color + (no > 12 ? ' • সেট ' + Math.ceil(no / 12) : '');
-const fmtDist = d => d >= 1000 ? (d / 1000).toFixed(1) + ' কিমি' : d + ' মি';
+const portName = (no, color) => color + (no > 12 ? ' • Set ' + Math.ceil(no / 12) : '');
+const fmtDist = d => d >= 1000 ? (d / 1000).toFixed(1) + ' kimi' : d + ' mi';
 
 const linkLayer = L.layerGroup().addTo(map);
 const panel = document.getElementById('panel');
 let current = null;   // {nodeId, data, near, sel, psel, open:Set}
-const picked = {};    // রঙিন সার্কেল বাছাইয়ের মান
+const picked = {};    // Selected colored circle values
 
-/* ---------- ম্যাপে ক্যাবল লাইন (শুধু স্ক্রিনের অংশ) ---------- */
+/* ---------- Cable lines on the map (screen area only) ---------- */
 async function loadLinks() {
   if (map.getZoom() < MIN_ZOOM) { linkLayer.clearLayers(); return; }
   try {
@@ -24,30 +24,30 @@ async function loadLinks() {
     linkLayer.clearLayers();
     links.forEach(l => {
       const line = L.polyline([l.a, l.b], {color: '#0a7c78', weight: 5, opacity: 0.85}).addTo(linkLayer);
-      line.bindTooltip(`ক্যাবল ${l.code} • ${l.cores} কোর`, {sticky: true});
+      line.bindTooltip(`Cable ${l.code} • ${l.cores} Core`, {sticky: true});
       line.on('click', ev => openLinkSheet(l, ev.latlng));
     });
   } catch (e) { toast(e.message, true); }
 }
 
 function openLinkSheet(l, ll) {
-  const del = cfg.isAdmin ? `<button class="danger full" onclick="deleteLink(${l.id})">ক্যাবল মুছুন</button>` : '';
-  openSheet(`<b>ক্যাবল ${esc(l.code)}</b>`,
-    `<p>${esc(l.a_name)} ↔ ${esc(l.b_name)}</p><p class="sub">${l.cores} কোর</p>${del}`, {latlng: ll});
+  const del = cfg.isAdmin ? `<button class="danger full" onclick="deleteLink(${l.id})">Delete Cable</button>` : '';
+  openSheet(`<b>Cable ${esc(l.code)}</b>`,
+    `<p>${esc(l.a_name)} ↔ ${esc(l.b_name)}</p><p class="sub">${l.cores} Core</p>${del}`, {latlng: ll});
 }
 
 async function deleteLink(id) {
-  if (!confirm('ক্যাবল ও তার সব জোড়া মুছে ফেলবেন?')) return;
+  if (!confirm('Delete the cable and all of its splices?')) return;
   try {
     await api(`/api/links/${id}`, 'DELETE');
     closeSheet();
     await loadLinks();
     if (current) await openTjPanel(current.nodeId);
-    toast('ক্যাবল মুছে ফেলা হয়েছে');
+    toast('Cable Deleted');
   } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- সাব শিট (ডেক্সটপে ক্লিকের পাশে, মোবাইলে প্যানেলের ওপরে) ---------- */
+/* ---------- sab shit (dekstpe kliker pashe, mobaile pjaneler opre) ---------- */
 function showSub(html, anchor) {
   subEl.innerHTML = html;
   subEl.hidden = false;
@@ -78,13 +78,13 @@ function closeSub() {
 function subHead(title, color) {
   const dot = color ? `<span class="dot big" style="background:${COLOR_HEX[color]}"></span>` : '';
   return `<div class="grab"><div class="ph"><div class="ttl">${dot}${title}</div>
-    <button class="mini" onclick="closeSub()" aria-label="বন্ধ করুন">✕</button></div></div>`;
+    <button class="mini" onclick="closeSub()" aria-label="Close">✕</button></div></div>`;
 }
 
 const opt = (title, body, open) =>
   `<details class="opt"${open ? ' open' : ''}><summary>${title}</summary><div class="body">${body}</div></details>`;
 
-/* ---------- রঙিন সার্কেল বাছাই (ফ্রি = বাছা যায়, ব্যবহৃত = ✕) ---------- */
+/* ---------- Color-circle selection (free selectable, used marked ✕) ---------- */
 function pkDot(gid, value, color, used, label, text, cls) {
   return `<button type="button" class="cd pk${used ? ' x' : ''}${cls || ''}" data-g="${gid}"
     ${used ? 'disabled' : ''} style="background:${COLOR_HEX[color]};color:${fg(color)}"
@@ -99,16 +99,16 @@ function pickDot(gid, value, el) {
   if (lab) lab.textContent = el.dataset.label;
 }
 
-const chosenHtml = gid => `<div class="chosen" id="lab-${gid}">কিছু বাছা হয়নি</div>`;
+const chosenHtml = gid => `<div class="chosen" id="lab-${gid}">Nothing selected</div>`;
 
 function coresPicker(gid, links, skip, prefix) {
   prefix = prefix || '';
-  return links.map(l => `<div class="cap">ক্যাবল ${esc(l.fiber_code)} → ${esc(l.other_name)}</div>
+  return links.map(l => `<div class="cap">Cable ${esc(l.fiber_code)} → ${esc(l.other_name)}</div>
     <div class="cdots">` + l.cores.map(c => {
       const used = c.status !== 'free' || !!c.here ||
         (skip && skip.link_id === l.link_id && skip.core_no === c.no);
       return pkDot(gid, `${prefix}${l.link_id}:${c.no}`, c.color, used,
-        `ক্যাবল ${l.fiber_code} • কোর ${c.no} • ${c.color}`, c.no);
+        `Cable ${l.fiber_code} • Core ${c.no} • ${c.color}`, c.no);
     }).join('') + `</div>`).join('');
 }
 
@@ -117,15 +117,15 @@ function portsPicker(gid, splitters, prefix) {
   return splitters.map(sp => {
     let dots = '';
     sp.ports.forEach(p => {
-      if (sp.ports.length > 12 && (p.no - 1) % 12 === 0) dots += `<div class="setcap">সেট ${Math.ceil(p.no / 12)}</div>`;
+      if (sp.ports.length > 12 && (p.no - 1) % 12 === 0) dots += `<div class="setcap">Set ${Math.ceil(p.no / 12)}</div>`;
       dots += pkDot(gid, `${prefix}${sp.id}:${p.no}`, p.color, p.used,
         `${sp.label} (${sp.ratio}) • ${portName(p.no, p.color)}`, '', ' port' + (p.no > 12 ? ' r2' : ''));
     });
-    return `<div class="cap">স্প্লিটার ${esc(sp.label)} (${sp.ratio})</div><div class="cdots">${dots}</div>`;
+    return `<div class="cap">Splitter ${esc(sp.label)} (${sp.ratio})</div><div class="cdots">${dots}</div>`;
   }).join('');
 }
 
-/* ---------- প্যানেল খোলা/বন্ধ ---------- */
+/* ---------- pjanel khola/bndh ---------- */
 async function openTjPanel(nodeId) {
   try {
     const [data, near] = await Promise.all([
@@ -151,14 +151,14 @@ function closePanel() {
 function togglePanelSize() { panel.classList.toggle('tall'); }
 
 function describeTo(h) {
-  if (h.to_splitter) return `স্প্লিটার ${esc(h.splitter_label || '')} এর ইনপুট`;
-  if (h.port_id) return `স্প্লিটার ${esc(h.splitter_label)} • ${portName(h.port_no, h.port_color)}`;
-  if (h.customer_id) return 'কাস্টমার ' + esc(h.customer_name || '') + (h.onu_id ? ' • ONU ' + esc(h.onu_id) : '');
-  if (h.to) return `ক্যাবল ${esc(h.to.fiber_code)} • কোর ${h.to.core_no} (${h.to.color})`;
+  if (h.to_splitter) return `Splitter ${esc(h.splitter_label || '')} er Input`;
+  if (h.port_id) return `Splitter ${esc(h.splitter_label)} • ${portName(h.port_no, h.port_color)}`;
+  if (h.customer_id) return 'Customer ' + esc(h.customer_name || '') + (h.onu_id ? ' • ONU ' + esc(h.onu_id) : '');
+  if (h.to) return `Cable ${esc(h.to.fiber_code)} • Core ${h.to.core_no} (${h.to.color})`;
   return '-';
 }
 
-/* ---------- প্যানেল আঁকা ---------- */
+/* ---------- pjanel aka ---------- */
 function renderPanel(reset) {
   const keep = panel.scrollTop;
   const {data} = current;
@@ -167,36 +167,36 @@ function renderPanel(reset) {
   let h = `<div class="grab"><div class="ph">
       <div class="ttl"><b>${esc(node.name)}</b><span class="pill">${node.type === 'olt' ? 'OLT' : 'TJ'}</span></div>
       <div class="ph-btns">
-        <button class="mini expand-btn" onclick="togglePanelSize()" aria-label="বড় বা ছোট করুন">⤢</button>
-        <button class="mini" onclick="closePanel()" aria-label="বন্ধ করুন">✕</button>
+        <button class="mini expand-btn" onclick="togglePanelSize()" aria-label="Expand or collapse">⤢</button>
+        <button class="mini" onclick="closePanel()" aria-label="Close">✕</button>
       </div></div></div>`;
 
-  h += `<h4 class="sec">ক্যাবল</h4>`;
-  if (!data.links.length) h += `<p class="sub">এখনো কোনো ক্যাবল নেই।</p>`;
+  h += `<h4 class="sec">Cable</h4>`;
+  if (!data.links.length) h += `<p class="sub">ekhno kono Cable None.</p>`;
   data.links.forEach(l => { h += cableHtml(l); });
-  h += opt('নতুন ক্যাবল যোগ করুন', hopForm());
+  h += opt('Add a new cable', hopForm());
 
   if (node.type === 'tj') {
-    h += `<h4 class="sec">স্প্লিটার</h4>`;
-    if (!data.splitters.length) h += `<p class="sub">এই TJ-তে কোনো স্প্লিটার নেই।</p>`;
+    h += `<h4 class="sec">Splitter</h4>`;
+    if (!data.splitters.length) h += `<p class="sub">ei TJ-te kono Splitter None.</p>`;
     data.splitters.forEach(sp => { h += splitterHtml(sp); });
-    h += opt('নতুন স্প্লিটার যোগ করুন',
-      `<div class="inline-form"><label>ধরন
+    h += opt('Add a new splitter',
+      `<div class="inline-form"><label>Type
          <select id="spl-new">${SPLITTER_TYPES.map(t => `<option value="${t}">${t}</option>`).join('')}</select></label>
-       <button onclick="addSplitter()">যোগ করুন</button></div>`);
+       <button onclick="addSplitter()">Add</button></div>`);
   }
 
   panel.innerHTML = h;
   panel.scrollTop = reset ? 0 : keep;
 }
 
-/* ---------- নতুন ক্যাবল ফর্ম (কম লেখার জন্য কোড বাটন সহ) ---------- */
+/* ---------- New Cable phrm (km lekhar jnj kod batn sh) ---------- */
 const nearOptions = rows => rows.map(n =>
   `<option value="${n.id}">${esc(n.name)} • ${fmtDist(n.d)}${n.type === 'olt' ? ' • OLT' : ''}</option>`).join('');
 
 function hopForm() {
   const {near, data} = current;
-  if (!near.length) return `<p class="sub">আগে ম্যাপে আরেকটি TJ যোগ করুন।</p>`;
+  if (!near.length) return `<p class="sub">Add another TJ to the map first.</p>`;
 
   const codes = [];
   data.links.forEach(l => {
@@ -204,21 +204,21 @@ function hopForm() {
   });
   let last = null;
   try { last = localStorage.getItem('lastCode'); } catch (e) {}
-  if (last && !codes.some(c => c.code === last)) codes.push({code: last, cores: 0, tag: ' সর্বশেষ'});
+  if (last && !codes.some(c => c.code === last)) codes.push({code: last, cores: 0, tag: ' srbEnd'});
   const chips = codes.map(c =>
     `<button type="button" class="mini" onclick="useCode('${esc(c.code)}',${c.cores})">${esc(c.code)}
-     <span class="sub">${c.cores ? '(' + c.cores + ' কোর)' : '(' + c.tag.trim() + ')'}</span></button>`).join('');
+     <span class="sub">${c.cores ? '(' + c.cores + ' Core)' : '(' + c.tag.trim() + ')'}</span></button>`).join('');
 
-  return `<label>কোন পয়েন্টে যাবে
-            <input id="hop-q" type="search" placeholder="নাম লিখে খুঁজুন (না পেলে)" oninput="hopSearch()" autocomplete="off">
+  return `<label>Destination point
+            <input id="hop-q" type="search" placeholder="Name likhe khujun (if not found)" oninput="hopSearch()" autocomplete="off">
             <select id="hop-to">${nearOptions(near)}</select></label>
-          ${chips ? `<div class="cap">একই ক্যাবল চালিয়ে গেলে ট্যাপ করুন</div><div class="chipsrow">${chips}</div>` : ''}
+          ${chips ? `<div class="cap">Tap to continue the same cable</div><div class="chipsrow">${chips}</div>` : ''}
           <div class="two">
-            <label>ফাইবার কোড <input id="hop-code" inputmode="numeric" pattern="[0-9]*" placeholder="123456"></label>
-            <label>কোর <select id="hop-cores">${CORE_COUNTS.map(n =>
+            <label>Fiber Code <input id="hop-code" inputmode="numeric" pattern="[0-9]*" placeholder="123456"></label>
+            <label>Core <select id="hop-cores">${CORE_COUNTS.map(n =>
               `<option ${n === 12 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           </div>
-          <button class="primary" onclick="addHop()">ক্যাবল যোগ করুন</button>`;
+          <button class="primary" onclick="addHop()">Add cable</button>`;
 }
 
 function useCode(code, cores) {
@@ -234,19 +234,19 @@ function hopSearch() {
     try {
       const rows = await api(`/api/nodes/near?node=${current.nodeId}&types=tj,olt&limit=30&q=${encodeURIComponent(q)}`);
       document.getElementById('hop-to').innerHTML =
-        rows.length ? nearOptions(rows) : '<option value="">কিছু পাওয়া যায়নি</option>';
+        rows.length ? nearOptions(rows) : '<option value="">Nothing found</option>';
     } catch (e) { toast(e.message, true); }
   }, 300);
 }
 
-/* ---------- ক্যাবল: নাম দেখায়, ট্যাপ করলে ছোট সার্কেল খোলে ---------- */
+/* ---------- Cable: Name dekhaj, tjap krle chhot sarkel khole ---------- */
 const dots = arr => `<div class="cdots">${arr.join('')}</div>`;
 
 function coreDot(l, c) {
   const cls = c.status !== 'free' ? ' bad' : (c.here ? ' x' : '');
   return `<button class="cd${cls}" data-k="c:${l.link_id}:${c.no}"
     style="background:${COLOR_HEX[c.color]};color:${fg(c.color)}"
-    aria-label="কোর ${c.no} ${c.color}" onclick="pickCore(${l.link_id},${c.no},this)">${c.no}</button>`;
+    aria-label="Core ${c.no} ${c.color}" onclick="pickCore(${l.link_id},${c.no},this)">${c.no}</button>`;
 }
 
 function cableHtml(l) {
@@ -255,15 +255,15 @@ function cableHtml(l) {
   const rest = l.cores.filter(c => c.status !== 'free' || c.here);
   let h = `<div class="cab${current.open.has(key) ? ' open' : ''}" id="cab-${key}">
     <button class="cab-h" onclick="toggleCab('${key}')"><span class="t">
-      <b>ক্যাবল ${esc(l.fiber_code)}</b>
-      <span class="sub">→ ${esc(l.other_name)} • ${free.length} ফ্রি / ${l.core_count}</span></span></button>
-    <div class="cab-b"><div class="cap">ফ্রি</div>`;
-  h += free.length ? dots(free.map(c => coreDot(l, c))) : `<div class="sub">কোনো ফ্রি কোর নেই</div>`;
-  if (rest.length) h += `<div class="cap">ব্যবহৃত / সমস্যা</div>` + dots(rest.map(c => coreDot(l, c)));
+      <b>Cable ${esc(l.fiber_code)}</b>
+      <span class="sub">→ ${esc(l.other_name)} • ${free.length} Free / ${l.core_count}</span></span></button>
+    <div class="cab-b"><div class="cap">Free</div>`;
+  h += free.length ? dots(free.map(c => coreDot(l, c))) : `<div class="sub">kono Free Core None</div>`;
+  if (rest.length) h += `<div class="cap">Used / smsja</div>` + dots(rest.map(c => coreDot(l, c)));
   return h + `</div></div>`;
 }
 
-/* ---------- স্প্লিটার: পোর্টে সংখ্যা নেই, শুধু রং ---------- */
+/* ---------- Splitter: no port numbers, only colors ---------- */
 function splitterHtml(sp) {
   const key = 's' + sp.id;
   const free = sp.ports.filter(p => !p.used);
@@ -274,21 +274,21 @@ function splitterHtml(sp) {
 
   let h = `<div class="cab spl${current.open.has(key) ? ' open' : ''}" id="cab-${key}">
     <button class="cab-h" onclick="toggleCab('${key}')"><span class="t">
-      <b>স্প্লিটার ${esc(sp.label)} • ${sp.ratio}</b>
-      <span class="sub">${sp.input ? 'ইনপুট যুক্ত' : 'ইনপুট নেই'} • ${free.length} ফ্রি পোর্ট</span></span></button>
-    <div class="cab-b"><div class="cap">ইনপুট</div>`;
+      <b>Splitter ${esc(sp.label)} • ${sp.ratio}</b>
+      <span class="sub">${sp.input ? 'Input jukt' : 'Input None'} • ${free.length} Free Port</span></span></button>
+    <div class="cab-b"><div class="cap">Input</div>`;
 
   if (sp.input) {
     h += dots([`<button class="cd x" data-k="i:${sp.id}"
       style="background:${COLOR_HEX[sp.input.color]};color:${fg(sp.input.color)}"
-      aria-label="ইনপুট কোর ${sp.input.core_no}" onclick="pickInput(${sp.id},this)">${sp.input.core_no}</button>`]);
+      aria-label="Input Core ${sp.input.core_no}" onclick="pickInput(${sp.id},this)">${sp.input.core_no}</button>`]);
   } else {
-    h += `<div class="sub">নেই। ক্যাবলের একটি ফ্রি কোর ট্যাপ করে "স্প্লিটারের ইনপুট" বেছে নিন।</div>`;
+    h += `<div class="sub">None. Cableer ekti Free Core tjap kre "Splitterer Input" bechhe nin.</div>`;
   }
-  h += `<div class="cap">ফ্রি পোর্ট</div>` +
-       (free.length ? dots(free.map(portDot)) : `<div class="sub">কোনো ফ্রি পোর্ট নেই</div>`);
-  if (used.length) h += `<div class="cap">ব্যবহৃত পোর্ট</div>` + dots(used.map(portDot));
-  return h + `<button class="mini danger del-spl" onclick="deleteSplitter(${sp.id})">এই স্প্লিটার মুছুন</button></div></div>`;
+  h += `<div class="cap">Free Port</div>` +
+       (free.length ? dots(free.map(portDot)) : `<div class="sub">kono Free Port None</div>`);
+  if (used.length) h += `<div class="cap">Used Port</div>` + dots(used.map(portDot));
+  return h + `<button class="mini danger del-spl" onclick="deleteSplitter(${sp.id})">Delete this splitter</button></div></div>`;
 }
 
 function toggleCab(key) {
@@ -298,7 +298,7 @@ function toggleCab(key) {
   if (on) current.open.add(key); else current.open.delete(key);
 }
 
-/* ---------- সার্কেলে ট্যাপ করলে সাব শিট ---------- */
+/* ---------- sarkele tjap krle sab shit ---------- */
 function resetPicks() { picked.tgt = picked.prt = picked.pcore = null; }
 
 function pickCore(linkId, coreNo, anchor) {
@@ -309,17 +309,17 @@ function pickCore(linkId, coreNo, anchor) {
   current.psel = null;
   resetPicks();
   markSel(`c:${linkId}:${coreNo}`);
-  const title = `<b>ক্যাবল ${esc(l.fiber_code)} • কোর ${c.no}</b> <span class="sub">${c.color}</span>`;
+  const title = `<b>Cable ${esc(l.fiber_code)} • Core ${c.no}</b> <span class="sub">${c.color}</span>`;
 
   if (c.status !== 'free') {
     showSub(subHead(title, c.color) +
-      `<div class="info"><div class="sub">অবস্থা</div><div>${c.status === 'cut' ? 'কাটা' : 'নষ্ট'}</div></div>
-       <button class="full" onclick="setStatus('free',${linkId},${c.no})">ঠিক হয়েছে (ফ্রি করুন)</button>`, anchor);
+      `<div class="info"><div class="sub">Status</div><div>${c.status === 'cut' ? 'Cut' : 'Damaged'}</div></div>
+       <button class="full" onclick="setStatus('free',${linkId},${c.no})">Resolved (Set Free)</button>`, anchor);
   } else if (c.here) {
     const undo = c.here.port_id ? `unlinkPort(${c.here.port_id})` : `unsplice(${c.here.splice_id})`;
     showSub(subHead(title, c.color) +
-      `<div class="info"><div class="sub">যুক্ত আছে</div><div>${describeTo(c.here)}</div></div>
-       <button class="danger full" onclick="${undo}">খুলুন</button>`, anchor);
+      `<div class="info"><div class="sub">Connected</div><div>${describeTo(c.here)}</div></div>
+       <button class="danger full" onclick="${undo}">Disconnect</button>`, anchor);
   } else {
     showSub(freeCoreSub(l, c, title), anchor);
   }
@@ -327,26 +327,26 @@ function pickCore(linkId, coreNo, anchor) {
 
 function freeCoreSub(l, c, title) {
   const {data} = current;
-  let h = subHead(title, c.color) + `<div class="sub">এই কোর দিয়ে কী করবেন?</div>`;
+  let h = subHead(title, c.color) + `<div class="sub">What would you like to do with this core?</div>`;
 
-  h += opt('অন্য কোরের সাথে জোড়া দিন',
+  h += opt('Splice with another core',
     coresPicker('tgt', data.links, current.sel) + chosenHtml('tgt') +
-    `<button class="primary" onclick="doSplice()">জোড়া দিন</button>`, true);
+    `<button class="primary" onclick="doSplice()">Splice</button>`, true);
 
   if (data.splitters.length) {
     const noInput = data.splitters.filter(sp => !sp.input);
-    h += opt('স্প্লিটারের ইনপুট বানান', noInput.length
-      ? noInput.map(sp => `<button class="full" onclick="doSplice(${sp.id})">${esc(sp.label)} (${sp.ratio}) এর ইনপুট</button>`).join('')
-      : `<p class="sub">সব স্প্লিটারের ইনপুট দেওয়া আছে।</p>`);
+    h += opt('Create splitter input', noInput.length
+      ? noInput.map(sp => `<button class="full" onclick="doSplice(${sp.id})">${esc(sp.label)} (${sp.ratio}) er Input</button>`).join('')
+      : `<p class="sub">All splitter inputs are assigned.</p>`);
 
-    h += opt('স্প্লিটারের আউটপুটে দিন',
+    h += opt('Connect to splitter output',
       portsPicker('prt', data.splitters) + chosenHtml('prt') +
-      `<button class="primary" onclick="linkCoreToPort()">পোর্টে যুক্ত করুন</button>`);
+      `<button class="primary" onclick="linkCoreToPort()">Connect to port</button>`);
   }
 
-  h += opt('সমস্যা: কাটা / নষ্ট',
-    `<button class="danger full" onclick="setStatus('cut',${l.link_id},${c.no})">কাটা চিহ্নিত করুন</button>
-     <button class="danger full" onclick="setStatus('damaged',${l.link_id},${c.no})">নষ্ট চিহ্নিত করুন</button>`);
+  h += opt('smsja: Cut / Damaged',
+    `<button class="danger full" onclick="setStatus('cut',${l.link_id},${c.no})">Mark as cut</button>
+     <button class="danger full" onclick="setStatus('damaged',${l.link_id},${c.no})">Mark as damaged</button>`);
   return h;
 }
 
@@ -358,22 +358,22 @@ function pickPort(sid, no, anchor) {
   current.sel = null;
   resetPicks();
   markSel(`p:${sid}:${no}`);
-  const title = `<b>স্প্লিটার ${esc(sp.label)}</b> <span class="sub">${esc(portName(p.no, p.color))}</span>`;
+  const title = `<b>Splitter ${esc(sp.label)}</b> <span class="sub">${esc(portName(p.no, p.color))}</span>`;
 
   if (p.used) {
     let where = '-';
-    if (p.customer) where = 'কাস্টমার ' + esc(p.customer) + (p.onu ? ' • ONU ' + esc(p.onu) : '');
-    else if (p.to) where = `ক্যাবল ${esc(p.to.fiber_code)} • কোর ${p.to.core_no} (${p.to.color})`;
+    if (p.customer) where = 'Customer ' + esc(p.customer) + (p.onu ? ' • ONU ' + esc(p.onu) : '');
+    else if (p.to) where = `Cable ${esc(p.to.fiber_code)} • Core ${p.to.core_no} (${p.to.color})`;
     showSub(subHead(title, p.color) +
-      `<div class="info"><div class="sub">যুক্ত আছে</div><div>${where}</div></div>
-       <button class="danger full" onclick="unlinkPort(${p.port_id})">খুলুন</button>`, anchor);
+      `<div class="info"><div class="sub">Connected</div><div>${where}</div></div>
+       <button class="danger full" onclick="unlinkPort(${p.port_id})">Disconnect</button>`, anchor);
     return;
   }
   showSub(subHead(title, p.color) +
-    `<div class="sub">এই পোর্ট কোন কোরে যাবে?</div>` +
+    `<div class="sub">ei Port kon Coree jabe?</div>` +
     coresPicker('pcore', current.data.links, null) + chosenHtml('pcore') +
-    `<button class="primary" onclick="linkPortToCore()">কোরে যুক্ত করুন</button>
-     <p class="sub">কাস্টমারকে সরাসরি দিতে কাস্টমারের পিন থেকে "কানেকশন" চাপুন।</p>`, anchor);
+    `<button class="primary" onclick="linkPortToCore()">Connect to core</button>
+     <p class="sub">To connect directly to a customer, open the Customer pin and select Connection.</p>`, anchor);
 }
 
 function pickInput(sid, anchor) {
@@ -382,13 +382,13 @@ function pickInput(sid, anchor) {
   current.sel = null;
   current.psel = null;
   markSel(`i:${sid}`);
-  showSub(subHead(`<b>স্প্লিটার ${esc(sp.label)} • ইনপুট</b> <span class="sub">${sp.input.color}</span>`, sp.input.color) +
-    `<div class="info"><div class="sub">যুক্ত আছে</div>
-       <div>ক্যাবল ${esc(sp.input.fiber_code)} • কোর ${sp.input.core_no} (${sp.input.color})</div></div>
-     <button class="danger full" onclick="unsplice(${sp.input.splice_id})">খুলুন</button>`, anchor);
+  showSub(subHead(`<b>Splitter ${esc(sp.label)} • Input</b> <span class="sub">${sp.input.color}</span>`, sp.input.color) +
+    `<div class="info"><div class="sub">Connected</div>
+       <div>Cable ${esc(sp.input.fiber_code)} • Core ${sp.input.core_no} (${sp.input.color})</div></div>
+     <button class="danger full" onclick="unsplice(${sp.input.splice_id})">Disconnect</button>`, anchor);
 }
 
-/* ---------- সার্ভারে পাঠানো ---------- */
+/* ---------- sarbhare pathano ---------- */
 async function refreshPanel(okMsg) {
   toast(okMsg);
   closeSub();
@@ -402,51 +402,51 @@ async function doSplice(splitterId) {
     body.to_splitter = true;
     body.splitter_id = splitterId;
   } else {
-    if (!picked.tgt) return toast('কোন কোরের সাথে জোড়া হবে সেটা বাছুন', true);
+    if (!picked.tgt) return toast('Select which core to splice with', true);
     const v = picked.tgt.split(':');
     body.link_b = +v[0];
     body.core_b = +v[1];
   }
-  try { await api('/api/splice', 'POST', body); await refreshPanel('জোড়া সেভ হয়েছে'); }
+  try { await api('/api/splice', 'POST', body); await refreshPanel('Splice saved'); }
   catch (e) { toast(e.message, true); }
 }
 
 async function unsplice(id) {
-  try { await api(`/api/splice/${id}`, 'DELETE'); await refreshPanel('খুলে ফেলা হয়েছে'); }
+  try { await api(`/api/splice/${id}`, 'DELETE'); await refreshPanel('Disconnected'); }
   catch (e) { toast(e.message, true); }
 }
 
 async function setStatus(status, linkId, coreNo) {
   try {
     await api('/api/core/status', 'POST', {link_id: linkId, core_no: coreNo, status});
-    await refreshPanel('সেভ হয়েছে');
+    await refreshPanel('Saved');
   } catch (e) { toast(e.message, true); }
 }
 
 async function linkCoreToPort() {
-  if (!picked.prt) return toast('কোন পোর্টে যাবে সেটা বাছুন', true);
+  if (!picked.prt) return toast('Select a destination port', true);
   const v = picked.prt.split(':').map(Number);
   const {sel} = current;
   try {
     await api(`/api/splitters/${v[0]}/ports/${v[1]}/link`, 'POST',
               {link_id: sel.link_id, core_no: sel.core_no});
-    await refreshPanel('পোর্টে যুক্ত হয়েছে');
+    await refreshPanel('Connected to port');
   } catch (e) { toast(e.message, true); }
 }
 
 async function linkPortToCore() {
-  if (!picked.pcore) return toast('কোন কোরে যাবে সেটা বাছুন', true);
+  if (!picked.pcore) return toast('Select a destination core', true);
   const v = picked.pcore.split(':').map(Number);
   const {psel} = current;
   try {
     await api(`/api/splitters/${psel.sid}/ports/${psel.no}/link`, 'POST',
               {link_id: v[0], core_no: v[1]});
-    await refreshPanel('পোর্ট যুক্ত হয়েছে');
+    await refreshPanel('Port connected');
   } catch (e) { toast(e.message, true); }
 }
 
 async function unlinkPort(id) {
-  try { await api(`/api/splitter-ports/${id}`, 'DELETE'); await refreshPanel('খুলে ফেলা হয়েছে'); }
+  try { await api(`/api/splitter-ports/${id}`, 'DELETE'); await refreshPanel('Disconnected'); }
   catch (e) { toast(e.message, true); }
 }
 
@@ -454,20 +454,20 @@ async function addSplitter() {
   try {
     await api(`/api/nodes/${current.nodeId}/splitters`, 'POST',
               {ratio: document.getElementById('spl-new').value});
-    await refreshPanel('স্প্লিটার যোগ হয়েছে');
+    await refreshPanel('Splitter added');
   } catch (e) { toast(e.message, true); }
 }
 
 async function deleteSplitter(id) {
-  if (!confirm('এই স্প্লিটার মুছে ফেলবেন?')) return;
-  try { await api(`/api/splitters/${id}`, 'DELETE'); await refreshPanel('স্প্লিটার মোছা হয়েছে'); }
+  if (!confirm('ei Splitter muchhe phelben?')) return;
+  try { await api(`/api/splitters/${id}`, 'DELETE'); await refreshPanel('Splitter deleted'); }
   catch (e) { toast(e.message, true); }
 }
 
 async function addHop() {
   const to = +document.getElementById('hop-to').value;
   const code = document.getElementById('hop-code').value.trim();
-  if (!to) return toast('পরের পয়েন্ট বাছুন', true);
+  if (!to) return toast('Select the next point', true);
   try {
     await api('/api/links', 'POST', {
       from_node: current.nodeId, to_node: to, fiber_code: code,
@@ -475,6 +475,6 @@ async function addHop() {
     });
     try { localStorage.setItem('lastCode', code); } catch (e) {}
     await loadLinks();
-    await refreshPanel('ক্যাবল যোগ হয়েছে');
+    await refreshPanel('Cable added');
   } catch (e) { toast(e.message, true); }
 }

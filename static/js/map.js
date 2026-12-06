@@ -1,6 +1,6 @@
-/* ম্যাপ: OpenStreetMap + Leaflet */
+/* Map: OpenStreetMap + Leaflet */
 const cfg = window.APP;
-const MIN_ZOOM = 13;          // এর কম জুমে পয়েন্ট লোড হয় না
+const MIN_ZOOM = 13;          // Points are not loaded below this zoom level
 const map = L.map('map').setView(cfg.center, cfg.zoom);
 
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -8,13 +8,13 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
 }).addTo(map);
 
-const markers = {};    // id -> মার্কার
-const nodeData = {};   // id -> পয়েন্টের তথ্য
+const markers = {};    // id -> markar
+const nodeData = {};   // id -> point information
 const sheetEl = document.getElementById('sheet');
 const subEl = document.getElementById('sub');
 const zoomHint = document.getElementById('zoomhint');
-let sheetTmp = null;   // মোবাইল শিটের সাথের অস্থায়ী পিন
-let curPopup = null;   // ডেক্সটপের পপআপ
+let sheetTmp = null;   // mobail shiter sather osthaji pin
+let curPopup = null;   // dekstper ppap
 
 const isDesktop = () => window.matchMedia('(min-width: 760px) and (pointer: fine)').matches;
 const bboxStr = k => {
@@ -39,7 +39,7 @@ async function api(url, method, body) {
   });
   let data = {};
   try { data = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(data.error || 'সমস্যা হয়েছে, আবার চেষ্টা করুন');
+  if (!r.ok) throw new Error(data.error || 'An issue occurred, please try again');
   return data;
 }
 
@@ -47,7 +47,7 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ---------- শিট: ডেক্সটপে ক্লিকের জায়গায় পপআপ, মোবাইলে নিচ থেকে ওঠে ---------- */
+/* ---------- shit: dekstpe kliker jajgaj ppap, mobaile nich theke othe ---------- */
 function openSheet(title, html, o) {
   o = o || {};
   closeSheet();
@@ -60,7 +60,7 @@ function openSheet(title, html, o) {
     return curPopup.getElement();
   }
   sheetEl.innerHTML = `<div class="grab"><div class="ph"><div class="ttl">${title}</div>
-    <button class="mini" onclick="closeSheet()" aria-label="বন্ধ করুন">✕</button></div></div>${html}`;
+    <button class="mini" onclick="closeSheet()" aria-label="Close">✕</button></div></div>${html}`;
   sheetEl.hidden = false;
   sheetTmp = o.tmp || null;
   return sheetEl;
@@ -73,7 +73,7 @@ function closeSheet() {
   if (curPopup) { const p = curPopup; curPopup = null; map.closePopup(p); }
 }
 
-/* ---------- মার্কার ---------- */
+/* ---------- markar ---------- */
 function pinIcon(type) {
   const label = type === 'tj' ? 'TJ' : (type === 'customer' ? 'C' : 'OLT');
   return L.divIcon({
@@ -84,19 +84,19 @@ function pinIcon(type) {
 }
 
 function openNodeSheet(n) {
-  const typeName = {tj: 'TJ বক্স', customer: 'কাস্টমার', olt: 'OLT'}[n.type];
+  const typeName = {tj: 'TJ Box', customer: 'Customer', olt: 'OLT'}[n.type];
   let info = '';
   if (n.type === 'tj') {
-    const ports = n.tj_type === 'bamboo' ? 'Bamboo TJ' : `${n.tj_type} পোর্ট`;
-    const spl = n.splitters && n.splitters.length ? `স্প্লিটার ${n.splitters.join(', ')}` : 'স্প্লিটার নেই';
+    const ports = n.tj_type === 'bamboo' ? 'Bamboo TJ' : `${n.tj_type} Port`;
+    const spl = n.splitters && n.splitters.length ? `Splitter ${n.splitters.join(', ')}` : 'Splitter None';
     info = `<p class="sub">${ports} • ${spl}</p>`;
   }
   const open = n.type === 'customer'
-    ? `<button class="primary" onclick="closeSheet();closeSub();openCustomerPanel(${n.id})">কানেকশন দেখুন / দিন</button>`
-    : `<button class="primary" onclick="openTjPanel(${n.id})">ক্যাবল ও কোর</button>`;
-  const del = cfg.isAdmin ? `<button class="danger full" onclick="deleteNode(${n.id})">মুছুন</button>` : '';
+    ? `<button class="primary" onclick="closeSheet();closeSub();openCustomerPanel(${n.id})">Connection View / din</button>`
+    : `<button class="primary" onclick="openTjPanel(${n.id})">Cable o Core</button>`;
+  const del = cfg.isAdmin ? `<button class="danger full" onclick="deleteNode(${n.id})">Delete</button>` : '';
   openSheet(`<b>${esc(n.name)}</b><span class="pill">${typeName}</span>`,
-    `${info}${open}<p class="sub">লোকেশন ঠিক করতে পিনটা ধরে টেনে সরান।</p>${del}`,
+    `${info}${open}<p class="sub">Drag the pin to adjust its location.</p>${del}`,
     {latlng: markers[n.id].getLatLng(), offset: [0, -14]});
 }
 
@@ -109,7 +109,7 @@ function addMarker(n) {
     try {
       await api(`/api/nodes/${n.id}/move`, 'POST', {lat: p.lat, lng: p.lng});
       n.lat = p.lat; n.lng = p.lng;
-      toast('লোকেশন সেভ হয়েছে');
+      toast('Location saved');
       if (typeof loadLinks === 'function') loadLinks();
       if (typeof loadDrops === 'function') loadDrops();
     } catch (e) {
@@ -120,7 +120,7 @@ function addMarker(n) {
   markers[n.id] = m;
 }
 
-/* ---------- শুধু স্ক্রিনের অংশের পয়েন্ট লোড ---------- */
+/* ---------- Load points only for the screen area ---------- */
 function keepIds() {
   const k = new Set();
   try { if (current) k.add(current.nodeId); } catch (e) {}
@@ -155,7 +155,7 @@ async function loadNodes() {
     if (seq !== nodeSeq) return;
     res.nodes.forEach(n => { if (!markers[n.id]) addMarker(n); });
     pruneMarkers();
-    if (res.truncated) toast('এই এলাকায় অনেক পয়েন্ট; আরও জুম করুন');
+    if (res.truncated) toast('Many points in this area; zoom in further');
   } catch (e) { toast(e.message, true); }
 }
 
@@ -200,12 +200,12 @@ async function initView() {
   let seen = false;
   try { seen = localStorage.getItem('holdHint') === '1'; } catch (e) {}
   if (!seen) {
-    toast('নতুন পয়েন্ট যোগ করতে ম্যাপে আঙুল (বা মাউস) চেপে ধরে রাখুন');
+    toast('Press and hold on the map to add a new point');
     try { localStorage.setItem('holdHint', '1'); } catch (e) {}
   }
 }
 
-/* ---------- নতুন পয়েন্ট যোগ ---------- */
+/* ---------- Add a new point ---------- */
 function openAddSheet(latlng) {
   closeSheet();
   const tm = L.marker(latlng, {
@@ -214,32 +214,32 @@ function openAddSheet(latlng) {
   }).addTo(map);
 
   const tjOpts = cfg.tjTypes.map(t =>
-    `<option value="${t}" ${t === '4' ? 'selected' : ''}>${t === 'bamboo' ? 'Bamboo TJ' : t + ' পোর্ট'}</option>`).join('');
+    `<option value="${t}" ${t === '4' ? 'selected' : ''}>${t === 'bamboo' ? 'Bamboo TJ' : t + ' Port'}</option>`).join('');
   const splOpts = cfg.splitters.map(s =>
-    `<option value="${s}">${s === 'none' ? 'নেই' : s}</option>`).join('');
+    `<option value="${s}">${s === 'none' ? 'None' : s}</option>`).join('');
 
-  const root = openSheet('<b>নতুন পয়েন্ট</b>', `
+  const root = openSheet('<b>New point</b>', `
     <div class="pform">
       <div class="seg" id="f-seg">
-        <button type="button" class="on" data-t="tj">TJ বক্স</button>
-        <button type="button" data-t="customer">কাস্টমার</button>
+        <button type="button" class="on" data-t="tj">TJ box</button>
+        <button type="button" data-t="customer">Customer</button>
         <button type="button" data-t="olt">OLT</button>
       </div>
-      <label><span id="f-name-text">TJ নাম</span>
-        <input id="f-name" placeholder="যেমন TJ-101" autocomplete="off"></label>
+      <label><span id="f-name-text">TJ Name</span>
+        <input id="f-name" placeholder="jemn TJ-101" autocomplete="off"></label>
       <div id="f-tj" class="two2">
-        <label>পোর্ট <select id="f-tjtype">${tjOpts}</select></label>
-        <label>স্প্লিটার <select id="f-spl">${splOpts}</select></label>
+        <label>Port <select id="f-tjtype">${tjOpts}</select></label>
+        <label>Splitter <select id="f-spl">${splOpts}</select></label>
       </div>
-      <button class="primary" id="f-save" type="button">সেভ করুন</button>
+      <button class="primary" id="f-save" type="button">Save</button>
     </div>`, {latlng, tmp: tm});
 
   let ftype = 'tj';
   const nameInput = root.querySelector('#f-name');
   const labels = {
-    tj: ['TJ নাম', 'যেমন TJ-101'],
-    customer: ['কাস্টমার ID', 'যেমন C-2045'],
-    olt: ['OLT নাম', 'যেমন OLT-1']
+    tj: ['TJ Name', 'jemn TJ-101'],
+    customer: ['Customer ID', 'jemn C-2045'],
+    olt: ['OLT Name', 'jemn OLT-1']
   };
   root.querySelectorAll('#f-seg button').forEach(b => b.addEventListener('click', () => {
     ftype = b.dataset.t;
@@ -255,12 +255,12 @@ function openAddSheet(latlng) {
       tj_type: root.querySelector('#f-tjtype').value,
       splitter: root.querySelector('#f-spl').value
     };
-    if (!body.name) { nameInput.focus(); return toast('নাম / ID দিন', true); }
+    if (!body.name) { nameInput.focus(); return toast('Enter name / ID', true); }
     try {
       const node = await api('/api/nodes', 'POST', body);
       addMarker(node);
       closeSheet();
-      toast('সেভ হয়েছে');
+      toast('Saved');
     } catch (err) { toast(err.message, true); }
   };
   root.querySelector('#f-save').addEventListener('click', save);
@@ -268,7 +268,7 @@ function openAddSheet(latlng) {
   nameInput.focus();
 }
 
-/* ---------- লং প্রেস: ম্যাপে চেপে ধরলে নতুন পয়েন্ট ---------- */
+/* ---------- Long press: add a new point ---------- */
 const mapEl = map.getContainer();
 const ring = document.createElement('div');
 ring.className = 'holdring';
@@ -318,23 +318,23 @@ mapEl.addEventListener('pointermove', e => {
 mapEl.addEventListener('contextmenu', e => e.preventDefault());
 map.on('movestart zoomstart', cancelHold);
 
-/* ---------- পয়েন্ট মোছা ---------- */
+/* ---------- Delete point ---------- */
 async function deleteNode(id) {
-  if (!confirm('এই পয়েন্টটি মুছে ফেলবেন?')) return;
+  if (!confirm('Delete this point?')) return;
   try {
     await api(`/api/nodes/${id}`, 'DELETE');
     closeSheet();
     if (markers[id]) dropMarker(id);
-    toast('মুছে ফেলা হয়েছে');
+    toast('Deleted');
   } catch (e) { toast(e.message, true); }
 }
 
-/* ---------- আমার লোকেশন (HTTPS বা localhost এ কাজ করে) ---------- */
+/* ---------- My Location (works on HTTPS or localhost) ---------- */
 document.getElementById('locate').addEventListener('click', () => {
-  if (!navigator.geolocation) return toast('এই ডিভাইসে GPS সাপোর্ট নেই', true);
+  if (!navigator.geolocation) return toast('GPS is not supported on this device', true);
   navigator.geolocation.getCurrentPosition(
     p => map.setView([p.coords.latitude, p.coords.longitude], 18),
-    () => toast('লোকেশন পাওয়া যায়নি। GPS চালু আছে কি না দেখুন।', true),
+    () => toast('Location unavailable. Check whether GPS is enabled.', true),
     {enableHighAccuracy: true, timeout: 10000}
   );
 });

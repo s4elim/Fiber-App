@@ -35,15 +35,15 @@ def users():
         password = request.form.get("password", "")
         role = request.form.get("role", "technician")
         if not (name and username and len(password) >= 6) or role not in ROLES:
-            flash("সব তথ্য দিন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)।", "error")
+            flash("Enter all information (password must contain at least 6 characters).", "error")
         elif User.query.filter_by(username=username).first():
-            flash("এই ইউজারনেম আগে থেকেই আছে।", "error")
+            flash("This username already exists.", "error")
         else:
             u = User(name=name, username=username, role=role)
             u.set_password(password)
             db.session.add(u)
             db.session.commit()
-            flash(f"{name} যোগ করা হয়েছে।", "ok")
+            flash(f"{name} added.", "ok")
         return redirect(url_for("admin.users"))
     return render_template("users.html", users=User.query.order_by(User.id).all(),
                            roles=ROLES, teams=Team.query.order_by(Team.name).all())
@@ -56,11 +56,11 @@ def set_role(user_id):
     if not u or role not in ROLES:
         abort(400)
     if u.id == current_user.id and role != "root":
-        flash("নিজের root রোল বদলানো যাবে না।", "error")
+        flash("You cannot change your own root role.", "error")
     else:
         u.role = role
         db.session.commit()
-        flash("রোল বদলানো হয়েছে।", "ok")
+        flash("Role changed.", "ok")
     return redirect(url_for("admin.users"))
 
 
@@ -71,7 +71,7 @@ def toggle_user(user_id):
     if not u:
         abort(404)
     if u.id == current_user.id:
-        flash("নিজেকে নিষ্ক্রিয় করা যাবে না।", "error")
+        flash("You cannot deactivate yourself.", "error")
     else:
         u.is_active_user = not u.is_active_user
         db.session.commit()
@@ -94,13 +94,13 @@ def activity():
 def add_team():
     name = request.form.get("name", "").strip()
     if not name:
-        flash("টিমের নাম দিন।", "error")
+        flash("Enter the team name.", "error")
     elif Team.query.filter_by(name=name).first():
-        flash("এই নামে টিম আগেই আছে।", "error")
+        flash("A team with this name already exists.", "error")
     else:
         db.session.add(Team(name=name))
         db.session.commit()
-        flash(f"টিম '{name}' তৈরি হয়েছে।", "ok")
+        flash(f"Team '{name}' created.", "ok")
     return redirect(url_for("admin.users"))
 
 
@@ -117,19 +117,19 @@ def set_team(user_id):
         start = today_start_utc(current_app.config["UTC_OFFSET_HOURS"])
         if ActivityLog.query.filter(ActivityLog.user_id == u.id,
                                     ActivityLog.created_at >= start).first():
-            flash("এই ইউজার আজ কাজ করেছে; টিম কাল থেকে বদলান।", "error")
+            flash("This user worked today; change the team from tomorrow.", "error")
             return redirect(url_for("admin.users"))
     u.team_id = tid
     db.session.commit()
-    flash("টিম সেভ হয়েছে।", "ok")
+    flash("Team saved.", "ok")
     return redirect(url_for("admin.users"))
 
-# ---------- কোম্পানি সেটিংস (শুধু root) ----------
+# ---------- Company settings (root only) ----------
 MAX_LOGO = 2 * 1024 * 1024
 
 
 def sniff(data):
-    """ফাইলের আসল ধরন দেখে নেওয়া (শুধু PNG, JPG, WEBP)"""
+    """Detect the actual file type (PNG, JPG, or WEBP only)."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return "png"
     if data.startswith(b"\xff\xd8\xff"):
@@ -168,15 +168,15 @@ def settings():
 
         error = None
         if not name:
-            error = "কোম্পানির নাম দিন।"
+            error = "Company name din."
         elif not valid_color(color):
-            error = "রং সঠিক নয়।"
+            error = "Invalid color."
         elif luminance(color) > 0.5:
-            error = "রংটি বেশি হালকা, সাদা লেখা পড়া যাবে না। একটু গাঢ় রং দিন।"
+            error = "The color is too light for white text. Choose a darker color."
         elif data is not None and len(data) > MAX_LOGO:
-            error = "ছবি ২ MB-র বেশি হতে পারবে না।"
+            error = "The image cannot exceed 2 MB."
         elif data is not None and not ext:
-            error = "শুধু PNG, JPG বা WEBP ছবি দিন।"
+            error = "Upload a PNG, JPG, or WEBP image only."
 
         if error:
             flash(error, "error")
@@ -192,7 +192,7 @@ def settings():
                 set_setting("logo_ver", str(int(time.time())))
             db.session.add(ActivityLog(user_id=current_user.id, action="update_settings", note=name))
             db.session.commit()
-            flash("সেটিংস সেভ হয়েছে।", "ok")
+            flash("Settings saved.", "ok")
         return redirect(url_for("admin.settings"))
     return render_template("settings.html")
 
@@ -202,7 +202,7 @@ def settings():
 def remove_logo():
     clear_logo_files()
     set_setting("logo_file", "")
-    flash("লোগো সরানো হয়েছে।", "ok")
+    flash("Logo removed.", "ok")
     return redirect(url_for("admin.settings"))
 
 
